@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Primer Inglés — Guía interactiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F1F4EF;
+    --bg-card: #FFFFFF;
+    --ink: #1E2A28;
+    --ink-soft: #4B5B58;
+    --line: #DCE3DC;
+    --sujeto: #C8912E;      /* miel — bloques de Sujeto */
+    --sujeto-bg: #FBF1DD;
+    --verbo: #2D6A6A;       /* océano — bloques de Verbo */
+    --verbo-bg: #E3EEED;
+    --objeto: #A6456F;      /* ciruela — bloques de Objeto/Complemento */
+    --objeto-bg: #F6E6ED;
+    --audio: #3E7CB1;       /* cielo — botones de pronunciación */
+    --audio-dark: #2F5F8A;
+    --ok: #3C7A4E;
+    --ok-bg: #E9F3EB;
+    --err: #B14A3C;
+    --err-bg: #FBEAE7;
+    --audio-bg: #E5EFF3;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces', serif;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  :focus-visible{outline:3px solid var(--audio); outline-offset:2px;}
+
+  #app{display:flex; min-height:100vh;}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:280px; flex-shrink:0;
+    background:var(--bg-card);
+    border-right:1px solid var(--line);
+    padding:28px 20px;
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .brand{margin-bottom:6px;}
+  .brand .display{font-size:1.5rem; font-weight:600; margin:0; line-height:1.1;}
+  .brand .tag{font-size:0.8rem; color:var(--ink-soft); margin-top:4px;}
+  .modlist{list-style:none; padding:0; margin:24px 0 0;}
+  .modlist li{margin-bottom:4px;}
+  .modlink{
+    display:flex; align-items:center; gap:10px;
+    width:100%; text-align:left; background:none; border:none;
+    padding:9px 10px; border-radius:8px;
+    color:var(--ink); font-size:0.92rem;
+    transition:background .15s ease;
+  }
+  .modlink:hover{background:var(--bg);}
+  .modlink.active{background:var(--verbo-bg); color:var(--verbo); font-weight:600;}
+  .modlink.soon{color:var(--ink-soft); cursor:default;}
+  .modlink .num{
+    font-family:'IBM Plex Mono', monospace; font-size:0.72rem;
+    width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--bg); flex-shrink:0;
+  }
+  .modlink.active .num{background:var(--verbo); color:#fff;}
+  .modlink.soon .num{opacity:.5;}
+  .badge-soon{
+    margin-left:auto; font-size:0.62rem; letter-spacing:.03em;
+    color:var(--ink-soft); text-transform:uppercase;
+  }
+  .nav-divider{
+    padding:18px 10px 6px; font-size:0.68rem; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--ink-soft); font-weight:600;
+    border-top:1px solid var(--line); margin-top:10px;
+  }
+
+  .topbar{display:none;}
+
+  /* ---------- MAIN ---------- */
+  main{flex:1; min-width:0;}
+  .view{max-width:760px; margin:0 auto; padding:56px 32px 100px;}
+  .view.view-wide{max-width:1040px;}
+
+  /* ---------- HERO (home) ---------- */
+  .hero-eyebrow{
+    font-size:0.8rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--audio); font-weight:600; margin-bottom:14px;
+  }
+  .hero h1{font-size:2.6rem; line-height:1.05; margin:0 0 18px; font-weight:600;}
+  .hero p.lead{font-size:1.08rem; color:var(--ink-soft); max-width:520px; line-height:1.55;}
+
+  .name-widget{
+    margin-top:36px; background:var(--bg-card); border:1px solid var(--line);
+    border-radius:16px; padding:26px 28px;
+  }
+  .name-widget .label{font-weight:600; margin-bottom:12px; font-size:0.95rem;}
+  .name-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .name-row input{
+    flex:1; min-width:180px; padding:12px 14px; border-radius:10px;
+    border:1.5px solid var(--line); font-size:1rem; font-family:inherit;
+  }
+  .name-row input:focus{border-color:var(--audio);}
+  .btn{
+    padding:12px 20px; border-radius:10px; border:none;
+    font-weight:600; font-size:0.95rem; color:#fff; background:var(--audio);
+    transition:transform .12s ease, background .15s ease;
+  }
+  .btn:hover{background:var(--audio-dark);}
+  .btn:active{transform:scale(.97);}
+  .spelled-out{display:flex; gap:8px; margin-top:20px; flex-wrap:wrap;}
+  .letter-chip{
+    width:42px; height:42px; border-radius:10px; background:var(--bg);
+    border:1.5px solid var(--line); display:flex; align-items:center;
+    justify-content:center; font-family:'IBM Plex Mono'; font-weight:600;
+    font-size:1.05rem; transition:all .2s ease;
+  }
+  .letter-chip.active{background:var(--audio); color:#fff; border-color:var(--audio); transform:translateY(-4px);}
+
+  .roadmap{margin-top:56px;}
+  .roadmap h2{font-size:1.05rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); font-weight:600; margin-bottom:18px;}
+  .roadmap-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .roadmap-item{
+    display:flex; gap:10px; align-items:flex-start; padding:12px 14px;
+    background:var(--bg-card); border:1px solid var(--line); border-radius:10px; font-size:0.88rem;
+  }
+  .roadmap-item .num{font-family:'IBM Plex Mono'; color:var(--verbo); font-weight:600; flex-shrink:0;}
+  .roadmap-item.done{border-color:var(--verbo);}
+
+  /* ---------- MODULE CONTENT ---------- */
+  .mod-eyebrow{font-size:0.8rem; color:var(--verbo); font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px;}
+  .mod-title{font-size:2.1rem; font-weight:600; margin:0 0 14px;}
+  .mod-intro{color:var(--ink-soft); line-height:1.6; font-size:1.02rem; margin-bottom:44px;}
+
+  section.block{margin-bottom:56px;}
+  section.block h3{font-size:1.3rem; margin:0 0 8px; font-weight:600;}
+  section.block .sub{color:var(--ink-soft); font-size:0.95rem; line-height:1.55; margin-bottom:22px;}
+
+  /* audio buttons */
+  .sound-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--audio); color:#fff; border:none; border-radius:999px;
+    padding:9px 16px 9px 12px; font-weight:600; font-size:0.9rem;
+    position:relative; overflow:visible;
+  }
+  .sound-btn:hover{background:var(--audio-dark);}
+  .sound-btn .wave{width:16px; height:16px; flex-shrink:0;}
+  .sound-btn.playing .wave{animation:pulse .5s ease-in-out infinite alternate;}
+  @keyframes pulse{from{transform:scale(1); opacity:.8;} to{transform:scale(1.35); opacity:1;}}
+
+  /* alphabet grid */
+  .abc-grid{display:grid; grid-template-columns:repeat(6, 1fr); gap:10px;}
+  .abc-btn{
+    background:var(--bg-card); border:1.5px solid var(--line); border-radius:12px;
+    padding:14px 6px 10px; text-align:center; transition:border-color .15s ease, background .15s ease;
+  }
+  .abc-btn:hover{border-color:var(--audio); background:var(--bg);}
+  .abc-btn .L{font-family:'Fraunces'; font-size:1.5rem; font-weight:600; display:block;}
+  .abc-btn .approx{font-family:'IBM Plex Mono'; font-size:0.68rem; color:var(--ink-soft); display:block; margin-top:2px;}
+  .abc-btn.playing{border-color:var(--audio); background:var(--verbo-bg);}
+
+  /* vocab grid (módulo vocabulario) */
+  .vocab-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;}
+  .vocab-btn{
+    background:var(--bg-card); border:1.5px solid var(--line); border-radius:12px;
+    padding:14px 10px; text-align:center; transition:border-color .15s ease, background .15s ease;
+  }
+  .vocab-btn:hover{border-color:var(--audio); background:var(--bg);}
+  .vocab-btn.playing{border-color:var(--audio); background:var(--verbo-bg);}
+  .vocab-btn .tag{font-family:'IBM Plex Mono'; font-size:0.68rem; color:var(--ink-soft); display:block; margin-bottom:4px;}
+  .vocab-btn .swatch{width:18px; height:18px; border-radius:50%; display:block; margin:0 auto 8px; border:1px solid rgba(0,0,0,.15);}
+  .vocab-btn .en{font-family:'Fraunces'; font-weight:600; font-size:1rem; display:block;}
+  .vocab-btn .es{font-size:0.74rem; color:var(--ink-soft); font-style:italic; display:block; margin-top:3px;}
+
+  /* sound compare cards */
+  .compare-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .word-card{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:14px; padding:20px;
+  }
+  .word-card .word{font-family:'Fraunces'; font-size:1.6rem; font-weight:600; margin-bottom:4px;}
+  .word-card .phon{font-family:'IBM Plex Mono'; font-size:0.85rem; color:var(--ink-soft); margin-bottom:14px;}
+  .word-card .note{font-size:0.88rem; color:var(--ink-soft); line-height:1.5; margin-top:14px;}
+  .tag-pill{
+    display:inline-block; font-size:0.68rem; text-transform:uppercase; letter-spacing:.04em;
+    padding:3px 9px; border-radius:999px; font-weight:600; margin-bottom:10px;
+  }
+  .tag-corta{background:var(--sujeto-bg); color:var(--sujeto);}
+  .tag-larga{background:var(--objeto-bg); color:var(--objeto);}
+  .tag-sorda{background:var(--sujeto-bg); color:var(--sujeto);}
+  .tag-sonora{background:var(--objeto-bg); color:var(--objeto);}
+
+  /* letra vs sonido cards */
+  .ls-card{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px; display:flex; align-items:center; gap:18px; margin-bottom:12px;
+  }
+  .ls-card .written{font-family:'Fraunces'; font-size:1.4rem; font-weight:600; min-width:110px;}
+  .ls-card .written .silent{color:var(--err); text-decoration:line-through; text-decoration-thickness:2px;}
+  .ls-card .info{flex:1;}
+  .ls-card .phon{font-family:'IBM Plex Mono'; font-size:0.95rem; color:var(--verbo); margin-bottom:3px;}
+  .ls-card .note{font-size:0.85rem; color:var(--ink-soft);}
+
+  .ough-strip{display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;}
+  .ough-item{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:12px;
+    padding:14px 18px; text-align:center; flex:1; min-width:140px;
+  }
+  .ough-item .word{font-family:'Fraunces'; font-weight:600; font-size:1.15rem;}
+  .ough-item .phon{font-family:'IBM Plex Mono'; font-size:0.82rem; color:var(--verbo); margin:4px 0 10px;}
+
+  /* quiz */
+  .quiz-box{background:var(--bg-card); border:1px solid var(--line); border-radius:16px; padding:28px;}
+  .quiz-progress{font-family:'IBM Plex Mono'; font-size:0.78rem; color:var(--ink-soft); margin-bottom:14px;}
+  .quiz-q{font-size:1.15rem; font-weight:600; margin-bottom:18px;}
+  .quiz-opts{display:grid; gap:10px;}
+  .quiz-opt{
+    text-align:left; padding:13px 16px; border-radius:10px; border:1.5px solid var(--line);
+    background:var(--bg); font-size:0.96rem; font-weight:500;
+  }
+  .quiz-opt:hover{border-color:var(--audio);}
+  .quiz-opt.correct{border-color:var(--ok); background:#E9F3EB; color:var(--ok); font-weight:600;}
+  .quiz-opt.incorrect{border-color:var(--err); background:#FBEAE7; color:var(--err); font-weight:600;}
+  .quiz-opt[disabled]{cursor:default;}
+  .quiz-next{margin-top:20px;}
+  .quiz-result{text-align:center; padding:30px 10px;}
+  .quiz-result .score{font-family:'Fraunces'; font-size:2.4rem; font-weight:600; color:var(--verbo);}
+  .quiz-result p{color:var(--ink-soft);}
+
+  .soon-box{
+    border:1.5px dashed var(--line); border-radius:16px; padding:60px 30px;
+    text-align:center; color:var(--ink-soft);
+  }
+
+  /* phrase cards (módulo frases útiles) */
+  .cat-label{
+    display:inline-block; font-size:0.72rem; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--verbo); font-weight:600; margin-bottom:14px;
+  }
+  .phrase-card{
+    display:flex; align-items:center; gap:16px; justify-content:space-between; flex-wrap:wrap;
+    background:var(--bg-card); border:1px solid var(--line); border-radius:14px;
+    padding:15px 20px; margin-bottom:10px;
+  }
+  .phrase-card .txt{flex:1; min-width:200px;}
+  .phrase-card .en{font-family:'Fraunces'; font-weight:600; font-size:1.08rem;}
+  .phrase-card .es{font-size:0.86rem; color:var(--ink-soft); margin-top:3px;}
+
+  /* grammar tables (reutilizable en varios módulos) */
+  .table-wrap{overflow-x:auto; margin-bottom:14px; border-radius:14px; border:1px solid var(--line);}
+  .g-table{width:100%; border-collapse:collapse; font-size:0.92rem; min-width:520px;}
+  .g-table th, .g-table td{padding:11px 14px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap;}
+  .g-table tbody tr:last-child td{border-bottom:none;}
+  .g-table th{font-size:0.7rem; text-transform:uppercase; letter-spacing:.04em; font-weight:700; background:var(--bg);}
+  .g-table th.th-ok{color:var(--ok); background:var(--ok-bg);}
+  .g-table th.th-err{color:var(--err); background:var(--err-bg);}
+  .g-table th.th-q{color:var(--audio-dark); background:var(--audio-bg);}
+  .g-table td:first-child{font-weight:700; color:var(--verbo);}
+  .g-table .contr{color:var(--ink-soft); font-size:0.8rem; font-weight:400;}
+  .g-table .es-meaning{display:block; color:var(--ink-soft); font-size:0.76rem; font-style:italic; margin-top:3px; white-space:normal;}
+  .g-table td{white-space:normal;}
+
+  .tag-afirm{background:var(--ok-bg); color:var(--ok);}
+  .tag-neg{background:var(--err-bg); color:var(--err);}
+  .tag-preg{background:var(--audio-bg); color:var(--audio-dark);}
+
+  /* esquema de orden de oración — bloques Sujeto / Verbo / Complemento */
+  .order-schema{display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; margin:16px 0 8px;}
+  .schema-chip{border-radius:12px; padding:11px 15px; min-width:76px; text-align:center;}
+  .schema-chip .cap{font-size:0.6rem; text-transform:uppercase; letter-spacing:.04em; opacity:.8; margin-bottom:3px; font-weight:700;}
+  .schema-chip .val{font-family:'IBM Plex Mono'; font-weight:600; font-size:0.92rem;}
+  .schema-plus{align-self:center; font-size:1.2rem; color:var(--ink-soft); font-weight:300;}
+  .c-sujeto{background:var(--sujeto-bg); color:var(--sujeto);}
+  .c-verbo{background:var(--verbo-bg); color:var(--verbo);}
+  .c-objeto{background:var(--objeto-bg); color:var(--objeto);}
+  .c-neutral{background:var(--bg); color:var(--ink-soft);}
+  .schema-result{color:var(--ink-soft); font-size:0.92rem; margin-top:6px;}
+  .schema-result strong{color:var(--ink); font-weight:600;}
+
+  /* línea de tiempo (reutilizable: presente continuo, pasado, futuro) */
+  .tl-caption{font-weight:600; margin-bottom:4px;}
+  .tl-track{position:relative; height:2px; background:var(--line); margin:38px 10px 26px;}
+  .tl-now{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:3px; height:30px; background:var(--ink-soft); border-radius:2px;
+  }
+  .tl-now::after{
+    content:"NOW"; position:absolute; top:-24px; left:50%; transform:translateX(-50%);
+    font-family:'IBM Plex Mono'; font-size:0.68rem; font-weight:700; color:var(--ink-soft); letter-spacing:.05em;
+  }
+  .tl-point{
+    position:absolute; top:50%; transform:translate(-50%,-50%);
+    width:15px; height:15px; border-radius:50%; background:var(--audio);
+    border:3px solid var(--bg-card); box-shadow:0 0 0 1.5px var(--audio);
+  }
+  .tl-point .tl-label{
+    position:absolute; bottom:20px; left:50%; transform:translateX(-50%); white-space:nowrap;
+    font-family:'Fraunces'; font-weight:600; font-size:0.88rem; color:var(--audio-dark);
+    background:var(--audio-bg); padding:4px 10px; border-radius:8px;
+  }
+  .tl-point-sm{
+    position:absolute; top:50%; transform:translate(-50%,-50%);
+    width:8px; height:8px; border-radius:50%; background:var(--ink-soft);
+  }
+
+  /* Materiales: pestañas, buscador, tablas grandes */
+  .mat-tabs{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+  .mat-tab{
+    padding:9px 18px; border-radius:999px; border:1.5px solid var(--line);
+    background:var(--bg-card); font-weight:600; font-size:0.9rem; color:var(--ink-soft);
+  }
+  .mat-tab.active{background:var(--verbo); border-color:var(--verbo); color:#fff;}
+  .mat-search{
+    width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid var(--line);
+    font-size:0.95rem; font-family:inherit; margin-bottom:18px;
+  }
+  .mat-search:focus{border-color:var(--audio);}
+  .mat-table{min-width:640px;}
+  .mat-table td:first-child{width:40px;}
+  .sound-btn-sm{
+    padding:6px 8px; border-radius:8px; font-size:0.85rem; line-height:1;
+    background:var(--audio); color:#fff; border:none;
+  }
+  .sound-btn-sm:hover{background:var(--audio-dark);}
+  .sound-btn-sm.playing{animation:pulse .5s ease-in-out infinite alternate;}
+  .irr-tag{
+    font-size:0.6rem; text-transform:uppercase; font-weight:700; color:var(--err);
+    background:var(--err-bg); padding:1px 6px; border-radius:999px; margin-left:6px; vertical-align:middle;
+  }
+  .es-cell{color:var(--ink-soft); font-style:italic;}
+  .mat-empty{text-align:center; color:var(--ink-soft); padding:24px !important;}
+  .mat-count{font-size:0.82rem; color:var(--ink-soft); margin-top:10px;}
+
+  /* mobile */
+  @media (max-width: 860px){
+    .sidebar{
+      position:fixed; left:0; top:0; height:100vh; z-index:20;
+      transform:translateX(-100%); transition:transform .2s ease;
+      box-shadow:0 0 40px rgba(0,0,0,.2);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .topbar{
+      display:flex; align-items:center; gap:14px; padding:16px 20px;
+      border-bottom:1px solid var(--line); background:var(--bg-card);
+      position:sticky; top:0; z-index:10;
+    }
+    .topbar button{background:none; border:1.5px solid var(--line); border-radius:8px; padding:8px 10px;}
+    .topbar .display{font-size:1.1rem; font-weight:600;}
+    .view{padding:36px 20px 80px;}
+    .hero h1{font-size:2rem;}
+    .abc-grid{grid-template-columns:repeat(4, 1fr);}
+    .vocab-grid{grid-template-columns:repeat(2, 1fr);}
+    .compare-grid, .roadmap-grid{grid-template-columns:1fr;}
+    .ls-card{flex-direction:column; align-items:flex-start; gap:6px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <button id="menuBtn" aria-label="Abrir menú de módulos">☰</button>
+    <div class="display">Primer Inglés</div>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <p class="display">Primer&nbsp;Inglés</p>
+      <p class="tag">Guía interactiva — nivel inicial</p>
+    </div>
+    <ul class="modlist" id="modlist"></ul>
+  </aside>
+
+  <main>
+    <div class="view" id="content"></div>
+  </main>
+
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const MODULES = [
+  {id:0,  title:"Inicio", kind:"home"},
+  {id:1,  title:"Fonética y pronunciación", kind:"ready"},
+  {id:2,  title:"Frases útiles / rescate", kind:"ready"},
+  {id:3,  title:"Fundamentos (to be)", kind:"ready"},
+  {id:4,  title:"Presente simple", kind:"ready"},
+  {id:5,  title:"Vocabulario I", kind:"ready"},
+  {id:6,  title:"Demostrativos", kind:"ready"},
+  {id:7,  title:"Preposiciones in/on/at", kind:"ready"},
+  {id:8,  title:"Presente continuo", kind:"ready"},
+  {id:9,  title:"Pasado simple", kind:"ready"},
+  {id:10, title:"Vocabulario II", kind:"ready"},
+  {id:11, title:"Futuro", kind:"ready"},
+  {id:12, title:"Repaso integrador", kind:"ready"},
+  {id:"materials", title:"Materiales", kind:"ready"},
+];
+
+const ALPHABET = [
+  {L:"A",approx:"éi"},{L:"B",approx:"bi"},{L:"C",approx:"si"},{L:"D",approx:"di"},
+  {L:"E",approx:"i"},{L:"F",approx:"ef"},{L:"G",approx:"yi"},{L:"H",approx:"éich"},
+  {L:"I",approx:"ái"},{L:"J",approx:"yéi"},{L:"K",approx:"kéi"},{L:"L",approx:"el"},
+  {L:"M",approx:"em"},{L:"N",approx:"en"},{L:"O",approx:"óu"},{L:"P",approx:"pi"},
+  {L:"Q",approx:"kiú"},{L:"R",approx:"ar"},{L:"S",approx:"es"},{L:"T",approx:"ti"},
+  {L:"U",approx:"iú"},{L:"V",approx:"vi"},{L:"W",approx:"dábliu"},{L:"X",approx:"eks"},
+  {L:"Y",approx:"uái"},{L:"Z",approx:"zi"}
+];
+
+const QUIZ_M1 = [
+  {q:"¿Qué letra NO se pronuncia en la palabra “know”?", opts:["K","N","O","W"], correct:0},
+  {q:"¿Cuál de estas palabras tiene el sonido “TH”?", opts:["tank","think","sink","pink"], correct:1},
+  {q:"Escuchá la palabra y decí: ¿la vocal es corta o larga?", audio:"sheep", opts:["Corta","Larga"], correct:1},
+  {q:"¿Cómo se pronuncia aproximadamente “night”?", opts:["ni-ght","náit","nígt","nait-h"], correct:1},
+  {q:"Escuchá la letra: ¿cuál es?", audio:"J", audioType:"letter", opts:["G","J","Y","K"], correct:1},
+];
+
+const QUIZ_M2 = [
+  {q:"¿Cómo pedís, de forma educada, que alguien repita algo?", opts:["Repeat!","What?","Could you repeat that, please?","Again, please"], correct:2},
+  {q:"Estás en un café y querés pedir uno. ¿Qué decís?", opts:["Coffee.","Give me coffee.","I want coffee now.","I would like a coffee, please."], correct:3},
+  {q:"¿Cómo preguntás el precio de algo?", opts:["How much is this?","How many is this?","What price this?","How this cost?"], correct:0},
+  {q:"Escuchá la frase: ¿qué significa?", audio:"I don't understand", opts:["No entiendo","No me gusta","No lo tengo","No lo sé"], correct:0},
+  {q:"¿Cómo te presentás en inglés?", opts:["My name is...","I am called...","Me llamo...","I have name..."], correct:0},
+];
+
+const QUIZ_M3 = [
+  {q:"¿Cómo se dice “ella está cansada”?", opts:["She is tired.","She are tired.","She am tired.","Her is tired."], correct:0},
+  {q:"Forma negativa correcta de “They are ready.”", opts:["They not are ready.","They isn't ready.","They aren't ready.","They no are ready."], correct:2},
+  {q:"¿Cuál es la pregunta correcta para “You are a teacher”?", opts:["You are a teacher?","Do you are a teacher?","Is you a teacher?","Are you a teacher?"], correct:3},
+  {q:"¿Cuál es el pronombre posesivo (no el adjetivo) de “my”?", opts:["mine","me","its","I"], correct:0},
+  {q:"Escuchá la frase: ¿qué tipo de oración es?", audio:"Is it cold today?", opts:["Afirmativa","Negativa","Interrogativa"], correct:2},
+];
+
+const QUIZ_M4 = [
+  {q:"¿Cuál es la forma correcta con “he”?", opts:["He like pizza.","He likes pizza.","He liking pizza.","He is like pizza."], correct:1},
+  {q:"¿Cómo se escribe correctamente la 3ra persona de “watch”?", opts:["watchs","watches","watchies","watchs es"], correct:1},
+  {q:"Forma negativa correcta de “She wants coffee.”", opts:["She don't want coffee.","She not wants coffee.","She doesn't want coffee.","She doesn't wants coffee."], correct:2},
+  {q:"¿Cuál es la pregunta correcta para “They live here”?", opts:["Do they live here?","Does they live here?","They live here?","Are they live here?"], correct:0},
+  {q:"Escuchá la frase: ¿qué auxiliar falta? “___ she like tea?”", audio:"Does she like tea?", opts:["Do","Does","Is","Are"], correct:1},
+];
+
+const QUIZ_M5 = [
+  {q:"¿Cómo se dice “hermana” en inglés?", opts:["brother","sister","cousin","daughter"], correct:1},
+  {q:"Escuchá el número: ¿cuál es?", audio:"fifteen", opts:["five","fifty","fifteen","fourteen"], correct:2},
+  {q:"¿Qué día viene después de “Wednesday”?", opts:["Tuesday","Thursday","Friday","Monday"], correct:1},
+  {q:"¿Cómo se dice “verde” en inglés?", opts:["blue","grey","green","brown"], correct:2},
+  {q:"¿Cuál es la traducción de “grandfather”?", opts:["padre","tío","abuelo","primo"], correct:2},
+];
+
+const QUIZ_M6 = [
+  {q:"Tenés un solo libro en la mano. ¿Cómo lo señalás?", opts:["These book","This book","Those book","That books"], correct:1},
+  {q:"Señalás varias casas que están lejos. ¿Cómo las nombrás?", opts:["These houses","This houses","Those houses","That houses"], correct:2},
+  {q:"¿Cuál es la forma plural de “that”?", opts:["these","this","those","that's"], correct:2},
+  {q:"Escuchá la pregunta: ¿qué demostrativo escuchaste?", audio:"What are these?", opts:["this","these","that","those"], correct:1},
+  {q:"Tu amigo/a está lejos sosteniendo un solo objeto. ¿Cómo preguntás qué es?", opts:["What's this?","What are these?","What's that?","What are those?"], correct:2},
+];
+
+const QUIZ_M7 = [
+  {q:"¿Cuál es la preposición correcta? “I live ___ Buenos Aires.”", opts:["in","on","at","—"], correct:0},
+  {q:"¿Cuál es la preposición correcta? “The meeting is ___ Monday.”", opts:["in","on","at","—"], correct:1},
+  {q:"¿Cuál es la preposición correcta? “See you ___ 5 o'clock.”", opts:["in","on","at","—"], correct:2},
+  {q:"Excepción a memorizar: ¿qué preposición va con “night”?", opts:["in the night","on night","at night","by night"], correct:2},
+  {q:"Escuchá la hora: ¿cómo se dice?", audio:"It's half past three.", opts:["Son las tres y cuarto","Son las tres y media","Son las cuatro menos cuarto","Son las tres en punto"], correct:1},
+];
+
+const QUIZ_M8 = [
+  {q:"¿Cuál es la forma correcta con “she”?", opts:["She is eating.","She eating.","She are eating.","She eats eating."], correct:0},
+  {q:"¿Cómo se escribe correctamente el gerundio de “run”?", opts:["runing","runeing","running","runving"], correct:2},
+  {q:"¿Cómo se escribe correctamente el gerundio de “make”?", opts:["makeing","makking","making","makeng"], correct:2},
+  {q:"Forma negativa correcta de “They are working.”", opts:["They not are working.","They aren't working.","They doesn't working.","They isn't working."], correct:1},
+  {q:"Escuchá la frase: ¿la acción está pasando ahora mismo o es una rutina?", audio:"I am studying right now.", opts:["Rutina (presente simple)","Ahora mismo (presente continuo)"], correct:1},
+];
+
+const QUIZ_M9 = [
+  {q:"¿Cómo se escribe correctamente el pasado de “stop”?", opts:["stoped","stopped","stopeed","stopd"], correct:1},
+  {q:"¿Cuál es el pasado de “go”?", opts:["goed","went","gone","going"], correct:1},
+  {q:"¿Cómo se dice “ella no trabajó ayer”?", opts:["She not worked yesterday.","She didn't worked yesterday.","She didn't work yesterday.","She doesn't work yesterday."], correct:2},
+  {q:"¿Cuál es la pregunta correcta para “They went home”?", opts:["Did they went home?","Did they go home?","Did they goes home?","They went home?"], correct:1},
+  {q:"Escuchá la frase: ¿cuál es el pasado de “eat” que escuchaste?", audio:"I ate breakfast this morning.", opts:["eated","eat","ate","eaten"], correct:2},
+];
+
+const QUIZ_M10 = [
+  {q:"¿Cómo se dice “pollo” en inglés?", opts:["fish","chicken","meat","egg"], correct:1},
+  {q:"¿Dónde comprás medicamentos?", opts:["bank","pharmacy","library","airport"], correct:1},
+  {q:"¿Cómo se dice “vuelto” (el dinero que te devuelven)?", opts:["price","change","cash","receipt"], correct:1},
+  {q:"Escuchá la palabra: ¿cuál es?", audio:"vegetables", opts:["fruit","vegetables","salad","soup"], correct:1},
+  {q:"¿Cómo se dice “tarjeta de crédito”?", opts:["cash","credit card","bag","discount"], correct:1},
+];
+
+const QUIZ_M11 = [
+  {q:"Ya tenías decidido este plan hace semanas: “I ___ visit my family this weekend.”", opts:["will","am going to","did","was"], correct:1},
+  {q:"Suena el teléfono y decidís en el momento: “I ___ get it!”", opts:["am going to","will","was going to","did"], correct:1},
+  {q:"¿Cuál es la forma correcta con “she”?", opts:["She wills call you.","She will calls you.","She will call you.","She is will call you."], correct:2},
+  {q:"Forma negativa correcta de “They are going to travel.”", opts:["They isn't going to travel.","They aren't going to travel.","They won't going to travel.","They not going to travel."], correct:1},
+  {q:"Escuchá la frase: ¿qué forma de futuro escuchaste?", audio:"It will rain tomorrow.", opts:["going to","will"], correct:1},
+];
+
+const QUIZ_M12 = [
+  {q:"¿Cómo se dice “ellos están listos”?", opts:["They are ready.","They is ready.","They am ready.","They be ready."], correct:0},
+  {q:"¿Cómo se escribe la 3ra persona de “study”?", opts:["studys","studies","studyes","studied"], correct:1},
+  {q:"Señalás algo lejos y en plural. ¿Qué decís?", opts:["this","these","that","those"], correct:3},
+  {q:"“The meeting is ___ Monday.”", opts:["in","on","at","—"], correct:1},
+  {q:"¿Cómo se escribe correctamente el gerundio de “run”?", opts:["runing","running","runeing","runned"], correct:1},
+  {q:"¿Cuál es el pasado de “go”?", opts:["goed","went","gone","going"], correct:1},
+  {q:"Ya tenías decidido este plan: “___ visit my family this weekend.”", opts:["will","am going to","did","was"], correct:1},
+  {q:"¿Cómo se dice “hermano”?", opts:["sister","brother","cousin","uncle"], correct:1},
+  {q:"¿Cuál es la pregunta correcta para “She likes coffee”?", opts:["Does she like coffee?","Do she like coffee?","Is she like coffee?","She likes coffee?"], correct:0},
+  {q:"Escuchá la frase: ¿qué tiempo verbal es?", audio:"I am going to travel next year.", opts:["Presente","Pasado","Futuro"], correct:2},
+];
+
+/* ===================== MATERIALES: datasets ===================== */
+// Verbos: [infinitivo, 3ra persona, pasado, participio, gerundio, significado, esIrregular]
+const VERBS = [
+  ["be","is","was / were","been","being","ser / estar",1],
+  ["have","has","had","had","having","tener",1],
+  ["do","does","did","done","doing","hacer",1],
+  ["say","says","said","said","saying","decir",1],
+  ["get","gets","got","gotten","getting","obtener / conseguir",1],
+  ["make","makes","made","made","making","hacer / fabricar",1],
+  ["go","goes","went","gone","going","ir",1],
+  ["know","knows","knew","known","knowing","saber / conocer",1],
+  ["take","takes","took","taken","taking","tomar",1],
+  ["see","sees","saw","seen","seeing","ver",1],
+  ["come","comes","came","come","coming","venir",1],
+  ["think","thinks","thought","thought","thinking","pensar",1],
+  ["look","looks","looked","looked","looking","mirar",0],
+  ["want","wants","wanted","wanted","wanting","querer",0],
+  ["give","gives","gave","given","giving","dar",1],
+  ["use","uses","used","used","using","usar",0],
+  ["find","finds","found","found","finding","encontrar",1],
+  ["tell","tells","told","told","telling","contar / decir",1],
+  ["ask","asks","asked","asked","asking","preguntar / pedir",0],
+  ["work","works","worked","worked","working","trabajar",0],
+  ["feel","feels","felt","felt","feeling","sentir",1],
+  ["try","tries","tried","tried","trying","intentar",0],
+  ["leave","leaves","left","left","leaving","dejar / irse",1],
+  ["call","calls","called","called","calling","llamar",0],
+  ["need","needs","needed","needed","needing","necesitar",0],
+  ["become","becomes","became","become","becoming","convertirse / volverse",1],
+  ["put","puts","put","put","putting","poner",1],
+  ["keep","keeps","kept","kept","keeping","mantener / guardar",1],
+  ["let","lets","let","let","letting","dejar / permitir",1],
+  ["begin","begins","began","begun","beginning","empezar",1],
+  ["help","helps","helped","helped","helping","ayudar",0],
+  ["talk","talks","talked","talked","talking","hablar",0],
+  ["turn","turns","turned","turned","turning","girar / convertirse",0],
+  ["start","starts","started","started","starting","empezar",0],
+  ["show","shows","showed","shown","showing","mostrar",1],
+  ["hear","hears","heard","heard","hearing","oír / escuchar",1],
+  ["play","plays","played","played","playing","jugar / tocar",0],
+  ["run","runs","ran","run","running","correr",1],
+  ["move","moves","moved","moved","moving","mover(se) / mudarse",0],
+  ["live","lives","lived","lived","living","vivir",0],
+  ["believe","believes","believed","believed","believing","creer",0],
+  ["bring","brings","brought","brought","bringing","traer",1],
+  ["write","writes","wrote","written","writing","escribir",1],
+  ["sit","sits","sat","sat","sitting","sentarse",1],
+  ["stand","stands","stood","stood","standing","pararse / estar de pie",1],
+  ["lose","loses","lost","lost","losing","perder",1],
+  ["pay","pays","paid","paid","paying","pagar",1],
+  ["meet","meets","met","met","meeting","conocer / encontrarse con",1],
+  ["set","sets","set","set","setting","poner / fijar",1],
+  ["learn","learns","learned","learned","learning","aprender",0],
+  ["change","changes","changed","changed","changing","cambiar",0],
+  ["lead","leads","led","led","leading","liderar / guiar",1],
+  ["understand","understands","understood","understood","understanding","entender",1],
+  ["watch","watches","watched","watched","watching","mirar / observar",0],
+  ["follow","follows","followed","followed","following","seguir",0],
+  ["speak","speaks","spoke","spoken","speaking","hablar",1],
+  ["read","reads","read","read","reading","leer",1],
+  ["buy","buys","bought","bought","buying","comprar",1],
+  ["send","sends","sent","sent","sending","enviar",1],
+  ["build","builds","built","built","building","construir",1],
+  ["stay","stays","stayed","stayed","staying","quedarse",0],
+  ["fall","falls","fell","fallen","falling","caer(se)",1],
+  ["cut","cuts","cut","cut","cutting","cortar",1],
+  ["win","wins","won","won","winning","ganar",1],
+  ["eat","eats","ate","eaten","eating","comer",1],
+];
+
+// Sustantivos: [singular, plural, significado]
+const NOUNS = [
+  ["time","times","tiempo"],["person","people","persona"],["year","years","año"],
+  ["way","ways","manera / camino"],["day","days","día"],["thing","things","cosa"],
+  ["man","men","hombre"],["world","worlds","mundo"],["life","lives","vida"],
+  ["hand","hands","mano"],["part","parts","parte"],["child","children","niño / niña"],
+  ["eye","eyes","ojo"],["woman","women","mujer"],["place","places","lugar"],
+  ["work","works","trabajo"],["week","weeks","semana"],["case","cases","caso"],
+  ["point","points","punto"],["government","governments","gobierno"],
+  ["company","companies","empresa"],["number","numbers","número"],
+  ["group","groups","grupo"],["problem","problems","problema"],["fact","facts","hecho"],
+  ["money","—","dinero"],["story","stories","historia / cuento"],["month","months","mes"],
+  ["lot","lots","montón / mucho"],["right","rights","derecho"],["study","studies","estudio"],
+  ["book","books","libro"],["job","jobs","trabajo / empleo"],["word","words","palabra"],
+  ["business","businesses","negocio"],["issue","issues","tema / problema"],
+  ["side","sides","lado"],["kind","kinds","tipo"],["head","heads","cabeza"],
+  ["house","houses","casa"],["friend","friends","amigo / amiga"],["father","fathers","padre"],
+  ["power","powers","poder"],["hour","hours","hora"],["game","games","juego"],
+  ["line","lines","línea"],["end","ends","final"],["law","laws","ley"],["car","cars","auto"],
+  ["city","cities","ciudad"],["name","names","nombre"],["team","teams","equipo"],
+  ["minute","minutes","minuto"],["idea","ideas","idea"],["body","bodies","cuerpo"],
+  ["information","—","información"],["face","faces","cara"],["level","levels","nivel"],
+  ["office","offices","oficina"],["door","doors","puerta"],["health","—","salud"],
+  ["history","histories","historia (disciplina)"],["war","wars","guerra"],
+  ["party","parties","fiesta / partido"],["music","—","música"],
+];
+
+// Adjetivos: [adjetivo, comparativo, superlativo, significado]
+const ADJECTIVES = [
+  ["good","better","best","bueno"],["bad","worse","worst","malo"],
+  ["big","bigger","biggest","grande"],["small","smaller","smallest","pequeño"],
+  ["happy","happier","happiest","feliz"],["sad","sadder","saddest","triste"],
+  ["easy","easier","easiest","fácil"],["difficult","more difficult","most difficult","difícil"],
+  ["hot","hotter","hottest","caliente"],["cold","colder","coldest","frío"],
+  ["fast","faster","fastest","rápido"],["slow","slower","slowest","lento"],
+  ["tall","taller","tallest","alto"],["short","shorter","shortest","bajo / corto"],
+  ["young","younger","youngest","joven"],["old","older","oldest","viejo"],
+  ["rich","richer","richest","rico"],["poor","poorer","poorest","pobre"],
+  ["strong","stronger","strongest","fuerte"],["weak","weaker","weakest","débil"],
+  ["clean","cleaner","cleanest","limpio"],["dirty","dirtier","dirtiest","sucio"],
+  ["expensive","more expensive","most expensive","caro"],
+  ["cheap","cheaper","cheapest","barato"],
+  ["beautiful","more beautiful","most beautiful","hermoso"],
+  ["ugly","uglier","ugliest","feo"],["kind","kinder","kindest","amable"],
+  ["friendly","friendlier","friendliest","amistoso"],
+  ["interesting","more interesting","most interesting","interesante"],
+  ["boring","more boring","most boring","aburrido"],
+  ["important","more important","most important","importante"],
+  ["dangerous","more dangerous","most dangerous","peligroso"],
+  ["safe","safer","safest","seguro"],["healthy","healthier","healthiest","saludable"],
+  ["tired","more tired","most tired","cansado"],
+  ["hungry","hungrier","hungriest","hambriento"],
+  ["thirsty","thirstier","thirstiest","sediento"],["busy","busier","busiest","ocupado"],
+  ["free","freer","freest","libre / gratis"],["full","fuller","fullest","lleno"],
+  ["empty","emptier","emptiest","vacío"],["heavy","heavier","heaviest","pesado"],
+  ["light","lighter","lightest","liviano / claro"],["hard","harder","hardest","duro / difícil"],
+  ["soft","softer","softest","suave"],["loud","louder","loudest","ruidoso"],
+  ["quiet","quieter","quietest","silencioso"],["early","earlier","earliest","temprano"],
+  ["late","later","latest","tarde"],["near","nearer","nearest","cercano"],
+  ["far","farther","farthest","lejano"],["wet","wetter","wettest","mojado"],
+  ["dry","drier","driest","seco"],["clear","clearer","clearest","claro"],
+  ["dark","darker","darkest","oscuro"],["bright","brighter","brightest","brillante"],
+  ["wide","wider","widest","ancho"],["narrow","narrower","narrowest","angosto"],
+  ["deep","deeper","deepest","profundo"],["thin","thinner","thinnest","delgado"],
+  ["thick","thicker","thickest","grueso"],
+  ["famous","more famous","most famous","famoso"],
+  ["funny","funnier","funniest","gracioso"],
+  ["comfortable","more comfortable","most comfortable","cómodo"],
+  ["angry","angrier","angriest","enojado"],
+];
+
+/* ===================== STATE ===================== */
+let currentModule = 0;
+let materialsTab = "verbs";
+let materialsSearch = "";
+let activeQuiz = QUIZ_M1;
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+/* ===================== SPEECH ===================== */
+let voicesCache = [];
+function loadVoices(){ voicesCache = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if (window.speechSynthesis){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function pickVoice(lang){
+  return voicesCache.find(v=>v.lang===lang) || voicesCache.find(v=>v.lang && v.lang.startsWith("en")) || null;
+}
+function letterSound(L){
+  // Las voces del navegador ya pronuncian bien el nombre de una letra aislada en minúscula
+  // (evita el aviso "capital X"). Única excepción: la "o" sola algunos motores la leen
+  // como vocal corta en vez del nombre de letra, así que esa la forzamos con la palabra "oh".
+  const low = (L || "").toLowerCase();
+  return low === "o" ? "oh" : low;
+}
+function speakButton(btn, text, lang="en-US", rate=0.88){
+  if (!window.speechSynthesis){ alert("Tu navegador no soporta audio de voz."); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = rate;
+  const v = pickVoice(lang);
+  if (v) u.voice = v;
+  if (btn){
+    u.onstart = ()=>btn.classList.add("playing");
+    u.onend = ()=>btn.classList.remove("playing");
+  }
+  speechSynthesis.speak(u);
+}
+
+/* ===================== RENDER: SIDEBAR ===================== */
+function renderSidebar(){
+  const ul = document.getElementById("modlist");
+  ul.innerHTML = "";
+  MODULES.forEach(m=>{
+    if (m.id === "materials"){
+      const divider = document.createElement("li");
+      divider.className = "nav-divider";
+      divider.innerHTML = `<span>Referencia</span>`;
+      ul.appendChild(divider);
+    }
+    const li = document.createElement("li");
+    const isActive = m.id === currentModule;
+    const isSoon = m.kind === "soon";
+    const btn = document.createElement("button");
+    btn.className = "modlink" + (isActive?" active":"") + (isSoon?" soon":"");
+    const icon = m.id===0 ? "•" : m.id==="materials" ? "📚" : m.id;
+    btn.innerHTML = `<span class="num">${icon}</span><span>${m.title}</span>` +
+      (isSoon ? `<span class="badge-soon">pronto</span>` : "");
+    btn.onclick = ()=> goTo(m.id);
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+
+function goTo(id){
+  const mod = MODULES.find(m=>m.id===id);
+  if (mod.kind === "soon"){
+    alert(`“${mod.title}” se suma en la próxima etapa de la guía. Por ahora podés explorar el Módulo 1, ya disponible.`);
+    return;
+  }
+  currentModule = id;
+  if (id !== "materials"){
+    activeQuiz = id===2 ? QUIZ_M2 : id===3 ? QUIZ_M3 : id===4 ? QUIZ_M4 : id===5 ? QUIZ_M5 : id===6 ? QUIZ_M6 : id===7 ? QUIZ_M7 : id===8 ? QUIZ_M8 : id===9 ? QUIZ_M9 : id===10 ? QUIZ_M10 : id===11 ? QUIZ_M11 : id===12 ? QUIZ_M12 : QUIZ_M1;
+    quizIndex = 0; quizScore = 0; quizAnswered = false;
+  }
+  document.getElementById("sidebar").classList.remove("open");
+  renderSidebar();
+  renderContent();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+/* ===================== RENDER: CONTENT ===================== */
+function renderContent(){
+  const c = document.getElementById("content");
+  c.classList.toggle("view-wide", currentModule === "materials");
+  if (currentModule === 0){ c.innerHTML = homeHTML(); afterHomeRender(); return; }
+  if (currentModule === 1){ c.innerHTML = module1HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 2){ c.innerHTML = module2HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 3){ c.innerHTML = module3HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 4){ c.innerHTML = module4HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 5){ c.innerHTML = module5HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 6){ c.innerHTML = module6HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 7){ c.innerHTML = module7HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 8){ c.innerHTML = module8HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 9){ c.innerHTML = module9HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 10){ c.innerHTML = module10HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 11){ c.innerHTML = module11HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === 12){ c.innerHTML = module12HTML(); afterQuizModuleRender(); return; }
+  if (currentModule === "materials"){ c.innerHTML = materialsHTML(); renderMaterialsTable(); return; }
+}
+
+function homeHTML(){
+  const roadmap = MODULES.filter(m=>m.id!==0).map(m=>`
+    <div class="roadmap-item ${m.kind==='ready'?'done':''}">
+      <span class="num">${String(m.id).padStart(2,'0')}</span>
+      <span>${m.title}</span>
+    </div>`).join("");
+  return `
+    <div class="hero">
+      <p class="hero-eyebrow">Guía de inglés — nivel básico-inicial</p>
+      <h1>Primer Inglés.<br>Perdele el miedo antes de aprender la gramática.</h1>
+      <p class="lead">Este curso arranca por donde casi nadie arranca: cómo suena el idioma. Antes de una sola regla, vas a poder escuchar, repetir y reconocer — para que cuando llegue la gramática, ya te sientas cómodo/a con el sonido del inglés.</p>
+
+      <div class="name-widget">
+        <p class="label">Probá esto ahora: escribí tu nombre y escuchalo deletreado en inglés.</p>
+        <div class="name-row">
+          <input id="nameInput" type="text" placeholder="Ej: Francisco" maxlength="18">
+          <button class="btn" id="spellBtn">Deletrear ▶</button>
+        </div>
+        <div class="spelled-out" id="spelledOut"></div>
+      </div>
+
+      <div class="roadmap">
+        <h2>Recorrido del curso</h2>
+        <div class="roadmap-grid">${roadmap}</div>
+      </div>
+    </div>
+  `;
+}
+
+function afterHomeRender(){
+  const btn = document.getElementById("spellBtn");
+  const input = document.getElementById("nameInput");
+  btn.onclick = ()=>{
+    const name = input.value.trim();
+    if (!name) return;
+    const letters = name.toUpperCase().replace(/[^A-ZÑ]/g,"").split("");
+    const box = document.getElementById("spelledOut");
+    box.innerHTML = letters.map((l,i)=>`<div class="letter-chip" id="chip${i}">${l}</div>`).join("");
+    let i = 0;
+    function step(){
+      if (i>0) document.getElementById(`chip${i-1}`)?.classList.remove("active");
+      if (i>=letters.length) return;
+      const chip = document.getElementById(`chip${i}`);
+      chip.classList.add("active");
+      speakButton(null, letterSound(letters[i]), "en-US", 0.75);
+      i++;
+      setTimeout(step, 650);
+    }
+    step();
+  };
+}
+
+function phraseCard(en, es){
+  return `
+    <div class="phrase-card">
+      <div class="txt">
+        <div class="en">${en}</div>
+        <div class="es">${es}</div>
+      </div>
+      <button class="sound-btn" onclick="speakButton(this,'${en.replace(/'/g,"\\'")}','en-US',0.85)">
+        <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>`;
+}
+
+function module2HTML(){
+  const saludos = [
+    ["Hello! / Hi!","Hola"],
+    ["Good morning / Good afternoon / Good evening","Buen día / Buenas tardes / Buenas noches"],
+    ["My name is...","Me llamo..."],
+    ["Nice to meet you","Mucho gusto"],
+    ["See you later! / Goodbye","¡Nos vemos! / Chau"],
+  ].map(([en,es])=>phraseCard(en,es)).join("");
+
+  const ayuda = [
+    ["Can you help me?","¿Podés ayudarme?"],
+    ["I don't understand","No entiendo"],
+    ["Could you repeat that, please?","¿Podrías repetir eso, por favor?"],
+    ["How do you say... in English?","¿Cómo se dice... en inglés?"],
+    ["Sorry, I don't speak English very well","Perdón, no hablo muy bien inglés"],
+  ].map(([en,es])=>phraseCard(en,es)).join("");
+
+  const comprar = [
+    ["How much is this?","¿Cuánto sale esto?"],
+    ["I would like a coffee, please","Quisiera un café, por favor"],
+    ["Can I have the bill, please?","¿Me trae la cuenta, por favor?"],
+    ["Do you have...?","¿Tenés...?"],
+    ["Where is the bathroom?","¿Dónde está el baño?"],
+  ].map(([en,es])=>phraseCard(en,es)).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 02</p>
+    <h1 class="mod-title">Frases útiles / rescate</h1>
+    <p class="mod-intro">Estas frases no necesitan que sepas gramática todavía — se memorizan como bloque, tal cual están. Con esto ya podés resolver situaciones reales mientras en los próximos módulos aprendés a construirlas vos mismo/a desde cero.</p>
+
+    <section class="block">
+      <span class="cat-label">A. Saludar y presentarte</span>
+      ${saludos}
+    </section>
+
+    <section class="block">
+      <span class="cat-label">B. Pedir ayuda</span>
+      ${ayuda}
+    </section>
+
+    <section class="block">
+      <span class="cat-label">C. Comprar y pedir algo</span>
+      ${comprar}
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas para chequear que estas frases te quedaron a mano.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function schemaChip(cls, cap, val){
+  return `<div class="schema-chip ${cls}">${cap?`<div class="cap">${cap}</div>`:""}<div class="val">${val}</div></div>`;
+}
+function plusChip(){
+  return `<span class="schema-plus">+</span>`;
+}
+function exampleCard(tagText, tagClass, en, es){
+  return `
+    <div class="phrase-card">
+      <div class="txt">
+        <span class="tag-pill ${tagClass}" style="margin-bottom:6px;">${tagText}</span>
+        <div class="en">${en}</div>
+        <div class="es">${es}</div>
+      </div>
+      <button class="sound-btn" onclick="speakButton(this,'${en.replace(/'/g,"\\'")}','en-US',0.85)">
+        <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>`;
+}
+
+function vocabCard(en, es, opts={}){
+  const swatch = opts.swatch ? `<span class="swatch" style="background:${opts.swatch}"></span>` : "";
+  const tag = opts.tag ? `<span class="tag">${opts.tag}</span>` : "";
+  return `
+    <button class="vocab-btn" onclick="speakButton(this,'${en.replace(/'/g,"\\'")}','en-US',0.85)">
+      ${swatch}${tag}<span class="en">${en}</span><span class="es">${es}</span>
+    </button>`;
+}
+
+function module3HTML(){
+  const tobeRows = [
+    ["I","I am","I'm","Yo soy / estoy","I am not","I'm not","Yo no soy / no estoy","Am I...?","¿Soy / Estoy...?"],
+    ["You","You are","You're","Vos sos / estás","You are not","You aren't","Vos no sos / no estás","Are you...?","¿Sos / Estás...?"],
+    ["He","He is","He's","Él es / está","He is not","He isn't","Él no es / no está","Is he...?","¿Es / Está él...?"],
+    ["She","She is","She's","Ella es / está","She is not","She isn't","Ella no es / no está","Is she...?","¿Es / Está ella...?"],
+    ["It","It is","It's","Es / Está (eso)","It is not","It isn't","No es / no está (eso)","Is it...?","¿Es / Está...?"],
+    ["We","We are","We're","Nosotros somos / estamos","We are not","We aren't","Nosotros no somos / no estamos","Are we...?","¿Somos / Estamos...?"],
+    ["You (pl.)","You are","You're","Ustedes son / están","You are not","You aren't","Ustedes no son / no están","Are you...?","¿Son / Están...?"],
+    ["They","They are","They're","Ellos/ellas son / están","They are not","They aren't","Ellos/ellas no son / no están","Are they...?","¿Son / Están...?"],
+  ].map(r=>`
+    <tr>
+      <td>${r[0]}</td>
+      <td>${r[1]} <span class="contr">(${r[2]})</span><span class="es-meaning">${r[3]}</span></td>
+      <td>${r[4]} <span class="contr">(${r[5]})</span><span class="es-meaning">${r[6]}</span></td>
+      <td>${r[7]}<span class="es-meaning">${r[8]}</span></td>
+    </tr>`).join("");
+
+  const pronRows = [
+    ["I","yo","me","me / a mí","my","mi","mine","mío/a"],
+    ["you","vos","you","te / a vos","your","tu","yours","tuyo/a"],
+    ["he","él","him","lo / a él","his","su (de él)","his","suyo (de él)"],
+    ["she","ella","her","la / a ella","her","su (de ella)","hers","suyo (de ella)"],
+    ["it","eso/ello","it","lo (eso)","its","su (de eso)","—","—"],
+    ["we","nosotros","us","nos / a nosotros","our","nuestro","ours","nuestro (el nuestro)"],
+    ["you","ustedes","you","los/las / a ustedes","your","su (de ustedes)","yours","suyo (de ustedes)"],
+    ["they","ellos/ellas","them","los / a ellos","their","su (de ellos)","theirs","suyo (de ellos)"],
+  ].map(r=>`
+    <tr>
+      <td>${r[0]}<span class="es-meaning">${r[1]}</span></td>
+      <td>${r[2]}<span class="es-meaning">${r[3]}</span></td>
+      <td>${r[4]}<span class="es-meaning">${r[5]}</span></td>
+      <td>${r[6]}<span class="es-meaning">${r[7]}</span></td>
+    </tr>`).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 03</p>
+    <h1 class="mod-title">Fundamentos: el verbo "to be"</h1>
+    <p class="mod-intro">Buenas noticias: acá el inglés es más simple que el español. "Ser" y "estar" — dos verbos en español — son un solo verbo en inglés: <strong>to be</strong>. Sirve para identidad ("soy"), estado ("estoy") y hasta para el clima. Es el verbo que más vas a usar, así que lo aprendemos bien desde la base.</p>
+
+    <section class="block">
+      <h3>A. Conjugación de "to be"</h3>
+      <p class="sub">Las tres formas que vas a necesitar siempre: afirmar, negar y preguntar.</p>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th></th><th class="th-ok">Afirmativo</th><th class="th-err">Negativo</th><th class="th-q">Interrogativo</th></tr></thead>
+          <tbody>${tobeRows}</tbody>
+        </table>
+      </div>
+      <p class="sub" style="font-size:0.85rem;">💡 Ojo: "you" es igual en singular y plural — el inglés no distingue "vos" de "ustedes".</p>
+
+      <div style="margin-top:20px; display:grid; gap:0;">
+        ${exampleCard("Afirmativo","tag-afirm","I am a student.","Soy estudiante.")}
+        ${exampleCard("Negativo","tag-neg","She isn't tired.","Ella no está cansada.")}
+        ${exampleCard("Interrogativo","tag-preg","Are you ready?","¿Estás listo/a?")}
+        ${exampleCard("Interrogativo","tag-preg","Is it cold today?","¿Hace frío hoy?")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>B. Pronombres y posesivos</h3>
+      <p class="sub">El adjetivo posesivo va antes de un sustantivo ("my book"). El pronombre posesivo va solo, reemplazando al sustantivo ("This book is mine").</p>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th>Sujeto</th><th>Objeto</th><th>Posesivo (adj.)</th><th>Posesivo (pron.)</th></tr></thead>
+          <tbody>${pronRows}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:18px; display:grid; gap:0;">
+        ${exampleCard("Adjetivo posesivo","tag-preg","This is my book.","Este es mi libro.")}
+        ${exampleCard("Pronombre posesivo","tag-preg","This book is mine.","Este libro es mío.")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>C. Orden de la oración</h3>
+      <p class="sub">En afirmativa y negativa, el sujeto va primero. En preguntas con "to be", el verbo se adelanta al sujeto — no hace falta agregar nada más (a diferencia de otros verbos, que van a necesitar "do/does": eso lo vemos en el próximo módulo).</p>
+
+      <p style="font-weight:600; margin-bottom:4px;">Afirmativa</p>
+      <div class="order-schema">
+        ${schemaChip("c-sujeto","Sujeto","I")}${plusChip()}
+        ${schemaChip("c-verbo","To be","am")}${plusChip()}
+        ${schemaChip("c-objeto","Complemento","a student")}
+      </div>
+      <p class="schema-result">→ <strong>I am a student.</strong> (Soy estudiante.)</p>
+
+      <p style="font-weight:600; margin:22px 0 4px;">Negativa</p>
+      <div class="order-schema">
+        ${schemaChip("c-sujeto","Sujeto","I")}${plusChip()}
+        ${schemaChip("c-verbo","To be + not","am not")}${plusChip()}
+        ${schemaChip("c-objeto","Complemento","a teacher")}
+      </div>
+      <p class="schema-result">→ <strong>I am not a teacher.</strong> (No soy profesor/a.)</p>
+
+      <p style="font-weight:600; margin:22px 0 4px;">Interrogativa — el verbo se adelanta</p>
+      <div class="order-schema">
+        ${schemaChip("c-verbo","To be","Are")}${plusChip()}
+        ${schemaChip("c-sujeto","Sujeto","you")}${plusChip()}
+        ${schemaChip("c-objeto","Complemento","ready")}${plusChip()}
+        ${schemaChip("c-neutral","","?")}
+      </div>
+      <p class="schema-result">→ <strong>Are you ready?</strong> (¿Estás listo/a?)</p>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre "to be", pronombres y orden de la oración.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module4HTML(){
+  const affRows = [
+    ["I","like","Me gusta / Me gustan"],
+    ["You","like","Te gusta / Te gustan"],
+    ["He","likes","Le gusta / Le gustan (a él)"],
+    ["She","likes","Le gusta / Le gustan (a ella)"],
+    ["It","likes","Le gusta / Le gustan (eso)"],
+    ["We","like","Nos gusta / Nos gustan"],
+    ["You (pl.)","like","Les gusta / Les gustan (a ustedes)"],
+    ["They","like","Les gusta / Les gustan (a ellos/ellas)"],
+  ].map(r=>`
+    <tr>
+      <td>${r[0]}</td>
+      <td>${r[1]}<span class="es-meaning">${r[2]}</span></td>
+    </tr>`).join("");
+
+  const negRows = [
+    ["I","don't like","No me gusta / No me gustan"],
+    ["You","don't like","No te gusta / No te gustan"],
+    ["He","doesn't like","No le gusta / No le gustan (a él)"],
+    ["She","doesn't like","No le gusta / No le gustan (a ella)"],
+    ["It","doesn't like","No le gusta / No le gustan (eso)"],
+    ["We","don't like","No nos gusta / No nos gustan"],
+    ["You (pl.)","don't like","No les gusta / No les gustan (a ustedes)"],
+    ["They","don't like","No les gusta / No les gustan (a ellos/ellas)"],
+  ].map(r=>`
+    <tr>
+      <td>${r[0]}</td>
+      <td>${r[1]}<span class="es-meaning">${r[2]}</span></td>
+    </tr>`).join("");
+
+  const spellingCards = [
+    ["work","works","+s","Regla general: la mayoría de los verbos suman -s.","works"],
+    ["watch","watches","+es","Termina en -ch, -sh, -s, -x u -o: sumá -es en vez de -s.","watches"],
+    ["go","goes","+es","Mismo caso: termina en -o, sumá -es.","goes"],
+    ["study","studies","-y → -ies","Termina en consonante + y: la y se cambia por -ies.","studies"],
+    ["have","has","irregular","No sigue ninguna regla — hay que memorizarlo.","has"],
+    ["do","does","irregular","Tampoco sigue la regla — memorizalo aparte.","does"],
+  ].map(([base,conj,tag,note,audio])=>`
+    <div class="ls-card">
+      <div class="written">${base} <span style="opacity:.4">→</span> ${conj}</div>
+      <div class="info"><div class="phon">${tag}</div><div class="note">${note}</div></div>
+      <button class="sound-btn" onclick="speakButton(this,'${audio}','en-US',0.8)">
+        <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>`).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 04</p>
+    <h1 class="mod-title">Presente simple</h1>
+    <p class="mod-intro">El tiempo que más vas a usar para hablar de rutinas, gustos y hechos generales. La única complicación real: la tercera persona singular (he / she / it) cambia la forma del verbo. El resto siempre queda igual.</p>
+
+    <section class="block">
+      <h3>A. Conjugación afirmativa</h3>
+      <p class="sub">Con "like" (gustar) como verbo modelo. Fijate: el verbo es igual para todos los sujetos, excepto para he/she/it.</p>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th></th><th class="th-ok">Afirmativo (like)</th></tr></thead>
+          <tbody>${affRows}</tbody>
+        </table>
+      </div>
+      <p class="sub" style="font-size:0.85rem;">💡 Solo he/she/it agregan una terminación al verbo. El resto de los sujetos usan la forma base, tal cual aparece en el diccionario.</p>
+
+      <div style="margin-top:20px; display:grid; gap:0;">
+        ${exampleCard("Afirmativo","tag-afirm","I like pizza.","Me gusta la pizza.")}
+        ${exampleCard("Afirmativo","tag-afirm","She likes coffee.","A ella le gusta el café.")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>B. Regla ortográfica: cuándo es -s, -es o -ies</h3>
+      <p class="sub">Esta terminación solo aplica a he/she/it. Depende de cómo termina el verbo en su forma base.</p>
+      ${spellingCards}
+    </section>
+
+    <section class="block">
+      <h3>C. Negativa con don't / doesn't</h3>
+      <p class="sub">"Don't" es la forma corta de "do not"; "doesn't" es la forma corta de "does not" (solo para he/she/it).</p>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th></th><th class="th-err">Negativo (like)</th></tr></thead>
+          <tbody>${negRows}</tbody>
+        </table>
+      </div>
+      <p class="sub" style="font-size:0.85rem;">⚠️ Con "doesn't", el verbo vuelve a su forma base — ya NO lleva -s. "She doesn't like" (correcto), no "She doesn't likes" (incorrecto).</p>
+
+      <div style="margin-top:20px; display:grid; gap:0;">
+        ${exampleCard("Negativo","tag-neg","I don't like tea.","No me gusta el té.")}
+        ${exampleCard("Negativo","tag-neg","He doesn't like tea.","A él no le gusta el té.")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>D. Preguntas con do / does</h3>
+      <p class="sub">A diferencia de "to be" (donde el verbo mismo se adelanta al sujeto), acá el sujeto no se mueve: se agrega un auxiliar (do/does) al principio, y el verbo principal se queda siempre en su forma base — incluso con she/he/it.</p>
+
+      <p style="font-weight:600; margin-bottom:4px;">Con do (I / you / we / they)</p>
+      <div class="order-schema">
+        ${schemaChip("c-verbo","Auxiliar","Do")}${plusChip()}
+        ${schemaChip("c-sujeto","Sujeto","you")}${plusChip()}
+        ${schemaChip("c-objeto","Verbo + Complemento","like coffee")}${plusChip()}
+        ${schemaChip("c-neutral","","?")}
+      </div>
+      <p class="schema-result">→ <strong>Do you like coffee?</strong> (¿Te gusta el café?)</p>
+
+      <p style="font-weight:600; margin:22px 0 4px;">Con does (he / she / it)</p>
+      <div class="order-schema">
+        ${schemaChip("c-verbo","Auxiliar","Does")}${plusChip()}
+        ${schemaChip("c-sujeto","Sujeto","she")}${plusChip()}
+        ${schemaChip("c-objeto","Verbo + Complemento","like coffee")}${plusChip()}
+        ${schemaChip("c-neutral","","?")}
+      </div>
+      <p class="schema-result">→ <strong>Does she like coffee?</strong> (¿A ella le gusta el café?)</p>
+      <p class="sub" style="font-size:0.85rem;">💡 Ojo: es "Does she like...?", NO "Does she likes...?" — el auxiliar "does" ya carga la -s, el verbo no la necesita de nuevo.</p>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre conjugación, ortografía, negativa y preguntas con do/does.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module5HTML(){
+  const familia = [
+    ["mother","madre"],["father","padre"],
+    ["sister","hermana"],["brother","hermano"],
+    ["daughter","hija"],["son","hijo"],
+    ["wife","esposa"],["husband","esposo"],
+    ["grandmother","abuela"],["grandfather","abuelo"],
+    ["aunt","tía"],["uncle","tío"],
+    ["cousin","primo/a"],
+  ].map(([en,es])=>vocabCard(en,es)).join("");
+
+  const numeros1a20 = [
+    ["one","uno"],["two","dos"],["three","tres"],["four","cuatro"],["five","cinco"],
+    ["six","seis"],["seven","siete"],["eight","ocho"],["nine","nueve"],["ten","diez"],
+    ["eleven","once"],["twelve","doce"],["thirteen","trece"],["fourteen","catorce"],["fifteen","quince"],
+    ["sixteen","dieciséis"],["seventeen","diecisiete"],["eighteen","dieciocho"],["nineteen","diecinueve"],["twenty","veinte"],
+  ].map(([en,es],i)=>vocabCard(en,es,{tag:i+1})).join("");
+
+  const decenas = [
+    ["thirty","treinta",30],["forty","cuarenta",40],["fifty","cincuenta",50],["sixty","sesenta",60],
+    ["seventy","setenta",70],["eighty","ochenta",80],["ninety","noventa",90],["one hundred","cien",100],
+  ].map(([en,es,n])=>vocabCard(en,es,{tag:n})).join("");
+
+  const dias = [
+    ["Monday","lunes"],["Tuesday","martes"],["Wednesday","miércoles"],["Thursday","jueves"],
+    ["Friday","viernes"],["Saturday","sábado"],["Sunday","domingo"],
+  ].map(([en,es])=>vocabCard(en,es)).join("");
+
+  const colores = [
+    ["red","rojo","#C0392B"],["orange","naranja","#D9822B"],["yellow","amarillo","#D4B106"],
+    ["green","verde","#3C7A4E"],["blue","azul","#3E7CB1"],["purple","violeta","#8E5A9E"],
+    ["pink","rosa","#D17DA8"],["brown","marrón","#8B5E3C"],["black","negro","#1E2A28"],
+    ["white","blanco","#FFFFFF"],["grey","gris","#8C9A97"],
+  ].map(([en,es,hex])=>vocabCard(en,es,{swatch:hex})).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 05</p>
+    <h1 class="mod-title">Vocabulario I</h1>
+    <p class="mod-intro">Vocabulario de base para hablar de tu entorno: quién es quién en tu familia, contar, ubicarte en la semana y describir con colores. Tocá cualquier tarjeta para escuchar la pronunciación.</p>
+
+    <section class="block">
+      <h3>A. Familia</h3>
+      <div class="vocab-grid">${familia}</div>
+    </section>
+
+    <section class="block">
+      <h3>B. Números</h3>
+      <p class="sub">Del 1 al 20, uno por uno.</p>
+      <div class="vocab-grid">${numeros1a20}</div>
+      <p class="sub" style="margin-top:22px;">A partir de acá, de a diez.</p>
+      <div class="vocab-grid">${decenas}</div>
+    </section>
+
+    <section class="block">
+      <h3>C. Días de la semana</h3>
+      <p class="sub">En inglés, los días siempre se escriben con mayúscula inicial — a diferencia del español.</p>
+      <div class="vocab-grid">${dias}</div>
+    </section>
+
+    <section class="block">
+      <h3>D. Colores</h3>
+      <div class="vocab-grid">${colores}</div>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre familia, números, días y colores.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module6HTML(){
+  return `
+    <p class="mod-eyebrow">Módulo 06</p>
+    <h1 class="mod-title">Demostrativos: this / these / that / those</h1>
+    <p class="mod-intro">Para señalar algo en inglés hay que responder dos preguntas al mismo tiempo: ¿está cerca o lejos? ¿es uno o son varios? Combinando esas dos respuestas llegás siempre a la palabra correcta.</p>
+
+    <section class="block">
+      <h3>A. Cuadrante: distancia × cantidad</h3>
+      <p class="sub">Las cuatro combinaciones posibles.</p>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th></th><th>Singular</th><th>Plural</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Cerca</td>
+              <td>this<span class="es-meaning">esto / esta (cerca)</span></td>
+              <td>these<span class="es-meaning">estos / estas (cerca)</span></td>
+            </tr>
+            <tr>
+              <td>Lejos</td>
+              <td>that<span class="es-meaning">eso / aquello (lejos)</span></td>
+              <td>those<span class="es-meaning">esos / aquellos (lejos)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="font-size:0.85rem;">💡 "Cerca" y "lejos" pueden ser distancia física real, o simplemente qué tan presente sentís algo en la conversación.</p>
+    </section>
+
+    <section class="block">
+      <h3>B. Ejemplos de uso</h3>
+      <p class="sub">El demostrativo concuerda con el sustantivo: singular con singular, plural con plural.</p>
+      <div style="display:grid; gap:0;">
+        ${exampleCard("Cerca · singular","tag-afirm","This is my phone.","Este es mi teléfono.")}
+        ${exampleCard("Cerca · plural","tag-afirm","These are my keys.","Estas son mis llaves.")}
+        ${exampleCard("Lejos · singular","tag-afirm","That is her car.","Ese es su auto (de ella).")}
+        ${exampleCard("Lejos · plural","tag-afirm","Those are her shoes.","Esos son sus zapatos (de ella).")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>C. Preguntas comunes</h3>
+      <p class="sub">Los demostrativos aparecen todo el tiempo al preguntar qué es algo.</p>
+      <div style="display:grid; gap:0;">
+        ${exampleCard("Cerca · singular","tag-preg","What's this?","¿Qué es esto?")}
+        ${exampleCard("Cerca · plural","tag-preg","What are these?","¿Qué son estos/estas?")}
+        ${exampleCard("Lejos · singular","tag-preg","Is that yours?","¿Eso es tuyo?")}
+        ${exampleCard("Lejos · plural","tag-preg","Are those new?","¿Esos son nuevos?")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre this/these/that/those.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module7HTML(){
+  return `
+    <p class="mod-eyebrow">Módulo 07</p>
+    <h1 class="mod-title">Preposiciones: in / on / at</h1>
+    <p class="mod-intro">La misma lógica sirve tanto para lugar como para tiempo: <strong>in</strong> es un espacio grande que "contiene" (un contenedor), <strong>on</strong> es una superficie donde algo se apoya, y <strong>at</strong> es un punto exacto. Una vez que entendés esa lógica, elegir la preposición correcta deja de ser memoria pura.</p>
+
+    <section class="block">
+      <h3>A. Lugar y tiempo — la misma lógica</h3>
+      <p class="sub">Fijate cómo cada fila se repite en las dos columnas: el "tamaño" del espacio decide la preposición, sea lugar o tiempo.</p>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th></th><th>Lugar</th><th>Tiempo</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>in <span class="contr">(contenedor)</span></td>
+              <td>
+                <div>in the box<span class="es-meaning">en la caja</span></div>
+                <div style="margin-top:8px;">in London<span class="es-meaning">en Londres (ciudad = espacio grande)</span></div>
+              </td>
+              <td>
+                <div>in July<span class="es-meaning">en julio</span></div>
+                <div style="margin-top:8px;">in 2024<span class="es-meaning">en 2024</span></div>
+                <div style="margin-top:8px;">in the morning<span class="es-meaning">a la mañana</span></div>
+              </td>
+            </tr>
+            <tr>
+              <td>on <span class="contr">(superficie)</span></td>
+              <td>
+                <div>on the table<span class="es-meaning">en la mesa</span></div>
+                <div style="margin-top:8px;">on the wall<span class="es-meaning">en la pared</span></div>
+              </td>
+              <td>
+                <div>on Monday<span class="es-meaning">el lunes</span></div>
+                <div style="margin-top:8px;">on May 5th<span class="es-meaning">el 5 de mayo</span></div>
+              </td>
+            </tr>
+            <tr>
+              <td>at <span class="contr">(punto)</span></td>
+              <td>
+                <div>at the door<span class="es-meaning">en la puerta</span></div>
+                <div style="margin-top:8px;">at home<span class="es-meaning">en casa</span></div>
+              </td>
+              <td>
+                <div>at 5 o'clock<span class="es-meaning">a las 5</span></div>
+                <div style="margin-top:8px;">at noon<span class="es-meaning">al mediodía</span></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="font-size:0.85rem;">⚠️ Excepción para memorizar aparte: se dice <strong>at night</strong> (no "in the night"), aunque la noche sea un período largo.</p>
+    </section>
+
+    <section class="block">
+      <h3>B. Ejemplos en oración</h3>
+      <div style="display:grid; gap:0;">
+        ${exampleCard("Lugar · in","tag-afirm","I live in Buenos Aires.","Vivo en Buenos Aires.")}
+        ${exampleCard("Lugar · on","tag-afirm","The keys are on the table.","Las llaves están en la mesa.")}
+        ${exampleCard("Lugar · at","tag-afirm","I'll wait at the door.","Voy a esperar en la puerta.")}
+        ${exampleCard("Tiempo · in","tag-afirm","My birthday is in July.","Mi cumpleaños es en julio.")}
+        ${exampleCard("Tiempo · on","tag-afirm","The meeting is on Monday.","La reunión es el lunes.")}
+        ${exampleCard("Tiempo · at","tag-afirm","The movie starts at 8 o'clock.","La película empieza a las 8.")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>C. Cómo decir la hora</h3>
+      <p class="sub">Con "o'clock" solo se usa en horas en punto. Para las demás, se cuentan los minutos hacia adelante ("past") o hacia la hora que viene ("to").</p>
+      <div style="display:grid; gap:0;">
+        ${exampleCard("En punto","tag-preg","It's three o'clock.","Son las tres en punto.")}
+        ${exampleCard("Y cuarto","tag-preg","It's quarter past three.","Son las tres y cuarto.")}
+        ${exampleCard("Y media","tag-preg","It's half past three.","Son las tres y media.")}
+        ${exampleCard("Menos cuarto","tag-preg","It's quarter to four.","Son las cuatro menos cuarto.")}
+      </div>
+      <p class="sub" style="font-size:0.85rem;">💡 Para distinguir mañana/tarde/noche sin usar formato 24hs: <strong>AM</strong> (medianoche a mediodía) y <strong>PM</strong> (mediodía a medianoche). "3 PM" = las 3 de la tarde.</p>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre in/on/at y cómo decir la hora.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module8HTML(){
+  const affRows = [
+    ["I","am eating","Estoy comiendo"],
+    ["You","are eating","Estás comiendo"],
+    ["He","is eating","Está comiendo"],
+    ["She","is eating","Está comiendo"],
+    ["It","is eating","Está comiendo"],
+    ["We","are eating","Estamos comiendo"],
+    ["You (pl.)","are eating","Están comiendo"],
+    ["They","are eating","Están comiendo"],
+  ].map(r=>`
+    <tr>
+      <td>${r[0]}</td>
+      <td>${r[1]}<span class="es-meaning">${r[2]}</span></td>
+    </tr>`).join("");
+
+  const negRows = [
+    ["I","am not eating","No estoy comiendo"],
+    ["You","aren't eating","No estás comiendo"],
+    ["He","isn't eating","No está comiendo"],
+    ["She","isn't eating","No está comiendo"],
+    ["It","isn't eating","No está comiendo"],
+    ["We","aren't eating","No estamos comiendo"],
+    ["You (pl.)","aren't eating","No están comiendo"],
+    ["They","aren't eating","No están comiendo"],
+  ].map(r=>`
+    <tr>
+      <td>${r[0]}</td>
+      <td>${r[1]}<span class="es-meaning">${r[2]}</span></td>
+    </tr>`).join("");
+
+  const spellingCards = [
+    ["watch","watching","+ing","Regla general: la mayoría de los verbos solo suman -ing.","watching"],
+    ["make","making","-e +ing","Termina en e muda: se elimina la e antes de sumar -ing.","making"],
+    ["run","running","consonante doble","Sílaba corta terminada en consonante: se duplica la última consonante.","running"],
+    ["stop","stopping","consonante doble","Mismo caso: sílaba corta, se duplica la consonante final.","stopping"],
+    ["die","dying","-ie → y","Termina en -ie: la ie se cambia por y antes de sumar -ing.","dying"],
+  ].map(([base,conj,tag,note,audio])=>`
+    <div class="ls-card">
+      <div class="written">${base} <span style="opacity:.4">→</span> ${conj}</div>
+      <div class="info"><div class="phon">${tag}</div><div class="note">${note}</div></div>
+      <button class="sound-btn" onclick="speakButton(this,'${audio}','en-US',0.8)">
+        <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>`).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 08</p>
+    <h1 class="mod-title">Presente continuo</h1>
+    <p class="mod-intro">Se usa para una acción que está pasando en este preciso momento — a diferencia del presente simple, que habla de rutinas. Se forma con <strong>to be + verbo-ing</strong>.</p>
+
+    <section class="block">
+      <h3>A. Conjugación afirmativa</h3>
+      <p class="sub">Con "eat" (comer) como verbo modelo.</p>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th></th><th class="th-ok">Afirmativo (eat)</th></tr></thead>
+          <tbody>${affRows}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:20px; display:grid; gap:0;">
+        ${exampleCard("Afirmativo","tag-afirm","I am reading a book.","Estoy leyendo un libro.")}
+        ${exampleCard("Afirmativo","tag-afirm","They are watching TV.","Están mirando tele.")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>B. Regla ortográfica del gerundio (-ing)</h3>
+      <p class="sub">Cómo se forma el verbo-ing según cómo termina el verbo base.</p>
+      ${spellingCards}
+    </section>
+
+    <section class="block">
+      <h3>C. Línea de tiempo: rutina vs. ahora mismo</h3>
+      <p class="sub">La misma acción, dos tiempos verbales distintos según cuándo pasa.</p>
+
+      <p class="tl-caption">Presente simple — se repite todos los días</p>
+      <div class="tl-track">
+        <div class="tl-point-sm" style="left:12%"></div>
+        <div class="tl-point-sm" style="left:31%"></div>
+        <div class="tl-point-sm" style="left:50%"></div>
+        <div class="tl-point-sm" style="left:69%"></div>
+        <div class="tl-point-sm" style="left:88%"></div>
+      </div>
+      <p class="schema-result">→ <strong>I eat breakfast every day.</strong> (Desayuno todos los días.)</p>
+
+      <p class="tl-caption" style="margin-top:30px;">Presente continuo — está pasando ahora mismo</p>
+      <div class="tl-track">
+        <div class="tl-now"></div>
+        <div class="tl-point" style="left:50%;"><span class="tl-label">eating</span></div>
+      </div>
+      <p class="schema-result">→ <strong>I am eating breakfast right now.</strong> (Estoy desayunando ahora mismo.)</p>
+    </section>
+
+    <section class="block">
+      <h3>D. Negativa</h3>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th></th><th class="th-err">Negativo (eat)</th></tr></thead>
+          <tbody>${negRows}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:20px; display:grid; gap:0;">
+        ${exampleCard("Negativo","tag-neg","She isn't sleeping.","Ella no está durmiendo.")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>E. Preguntas</h3>
+      <p class="sub">Igual que con "to be" simple: el verbo "to be" se adelanta al sujeto, y el verbo principal mantiene su forma -ing (a diferencia del presente simple, que necesita do/does).</p>
+      <div class="order-schema">
+        ${schemaChip("c-verbo","To be","Is")}${plusChip()}
+        ${schemaChip("c-sujeto","Sujeto","she")}${plusChip()}
+        ${schemaChip("c-objeto","Verbo-ing","sleeping")}${plusChip()}
+        ${schemaChip("c-neutral","","?")}
+      </div>
+      <p class="schema-result">→ <strong>Is she sleeping?</strong> (¿Está durmiendo ella?)</p>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre conjugación, ortografía -ing, negativa y preguntas.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module9HTML(){
+  const spellingCards = [
+    ["work","worked","+ed","Regla general: la mayoría de los verbos solo suman -ed.","worked"],
+    ["live","lived","-e +d","Termina en e muda: solo se agrega -d.","lived"],
+    ["stop","stopped","consonante doble","Sílaba corta terminada en consonante: se duplica la última consonante.","stopped"],
+    ["study","studied","-y → -ied","Termina en consonante + y: la y se cambia por -ied.","studied"],
+    ["play","played","-y se mantiene","Termina en vocal + y: la y NO cambia, solo se agrega -ed.","played"],
+  ].map(([base,conj,tag,note,audio])=>`
+    <div class="ls-card">
+      <div class="written">${base} <span style="opacity:.4">→</span> ${conj}</div>
+      <div class="info"><div class="phon">${tag}</div><div class="note">${note}</div></div>
+      <button class="sound-btn" onclick="speakButton(this,'${audio}','en-US',0.8)">
+        <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>`).join("");
+
+  const irregularCards = [
+    ["be","was / were","ser / estar"],["go","went","ir"],["have","had","tener"],
+    ["do","did","hacer"],["see","saw","ver"],["eat","ate","comer"],
+    ["make","made","hacer / fabricar"],["come","came","venir"],
+    ["take","took","tomar"],["get","got","obtener / conseguir"],
+  ].map(([base,past,es])=>vocabCard(past,`${base} → ${es}`)).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 09</p>
+    <h1 class="mod-title">Pasado simple</h1>
+    <p class="mod-intro">Para hablar de algo que ya terminó. La gran noticia: en pasado simple el verbo <strong>no cambia según el sujeto</strong> — es la única conjugación de todas las que vimos que es igual para I, you, he, she, we y they.</p>
+
+    <section class="block">
+      <h3>A. Verbos regulares</h3>
+      <p class="sub">Se forma agregando -ed al verbo base. Como no varía por sujeto, alcanza con memorizar una sola forma.</p>
+      <div style="display:grid; gap:0;">
+        ${exampleCard("Afirmativo","tag-afirm","I worked yesterday.","Trabajé ayer.")}
+        ${exampleCard("Afirmativo","tag-afirm","She worked yesterday.","Ella trabajó ayer.")}
+      </div>
+      <p class="sub" style="font-size:0.85rem; margin-top:14px;">💡 Fijate: "worked" es idéntico en las dos oraciones, aunque el sujeto cambió.</p>
+    </section>
+
+    <section class="block">
+      <h3>B. Regla ortográfica -ed</h3>
+      <p class="sub">Cómo se forma el pasado según cómo termina el verbo base.</p>
+      ${spellingCards}
+    </section>
+
+    <section class="block">
+      <h3>C. Verbos irregulares</h3>
+      <p class="sub">No siguen ninguna regla — el pasado hay que memorizarlo verbo por verbo. Estos son los más comunes.</p>
+      <div class="vocab-grid">${irregularCards}</div>
+      <button class="btn" style="margin-top:20px;" onclick="goTo('materials')">Ver los 65 verbos completos en Materiales →</button>
+    </section>
+
+    <section class="block">
+      <h3>D. Línea de tiempo</h3>
+      <p class="sub">A diferencia del presente continuo (acción en NOW), el pasado simple marca un punto ya recorrido, a la izquierda de NOW.</p>
+      <div class="tl-track">
+        <div class="tl-now"></div>
+        <div class="tl-point" style="left:22%;"><span class="tl-label">worked</span></div>
+      </div>
+      <p class="schema-result">→ <strong>I worked yesterday.</strong> (Trabajé ayer.)</p>
+    </section>
+
+    <section class="block">
+      <h3>E. Negativa y preguntas con did</h3>
+      <p class="sub">"Did" carga todo el peso del pasado — por eso el verbo principal vuelve a su forma base, tanto en negativa como en preguntas (regular o irregular, no importa).</p>
+
+      <div style="display:grid; gap:0; margin-bottom:24px;">
+        ${exampleCard("Negativo","tag-neg","I didn't work yesterday.","No trabajé ayer.")}
+        ${exampleCard("Negativo","tag-neg","She didn't go to school.","Ella no fue a la escuela.")}
+      </div>
+      <p class="sub" style="font-size:0.85rem; margin-top:-10px; margin-bottom:24px;">⚠️ "She didn't went" es incorrecto — con didn't, el verbo vuelve a su forma base: "she didn't go".</p>
+
+      <div class="order-schema">
+        ${schemaChip("c-verbo","Auxiliar","Did")}${plusChip()}
+        ${schemaChip("c-sujeto","Sujeto","you")}${plusChip()}
+        ${schemaChip("c-objeto","Verbo base + Complemento","go home")}${plusChip()}
+        ${schemaChip("c-neutral","","?")}
+      </div>
+      <p class="schema-result">→ <strong>Did you go home?</strong> (¿Fuiste a casa?)</p>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre regulares, irregulares, negativa y preguntas con did.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module10HTML(){
+  const comida = [
+    ["bread","pan"],["rice","arroz"],["meat","carne"],["chicken","pollo"],
+    ["fish","pescado"],["fruit","fruta"],["vegetables","verduras"],["eggs","huevos"],
+    ["milk","leche"],["water","agua"],["coffee","café"],["tea","té"],
+    ["juice","jugo"],["cheese","queso"],["soup","sopa"],["salad","ensalada"],
+  ].map(([en,es])=>vocabCard(en,es)).join("");
+
+  const lugares = [
+    ["store","tienda / negocio"],["supermarket","supermercado"],["restaurant","restaurante"],
+    ["school","escuela"],["hospital","hospital"],["bank","banco"],
+    ["park","parque"],["pharmacy","farmacia"],["airport","aeropuerto"],
+    ["train station","estación de tren"],["library","biblioteca"],["hotel","hotel"],
+  ].map(([en,es])=>vocabCard(en,es)).join("");
+
+  const compras = [
+    ["cash","efectivo"],["credit card","tarjeta de crédito"],["price","precio"],
+    ["receipt","recibo / ticket"],["bag","bolsa"],["change","vuelto"],
+    ["size","talle"],["discount","descuento"],
+  ].map(([en,es])=>vocabCard(en,es)).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 10</p>
+    <h1 class="mod-title">Vocabulario II</h1>
+    <p class="mod-intro">Más vocabulario de base para moverte en el día a día: qué comés, adónde vas y cómo pagar cuando comprás algo. Tocá cualquier tarjeta para escuchar la pronunciación.</p>
+
+    <section class="block">
+      <h3>A. Comida</h3>
+      <div class="vocab-grid">${comida}</div>
+    </section>
+
+    <section class="block">
+      <h3>B. Lugares</h3>
+      <div class="vocab-grid">${lugares}</div>
+    </section>
+
+    <section class="block">
+      <h3>C. Compras</h3>
+      <p class="sub">Los saludos y frases para comprar ya los viste en el Módulo 2 — esto es el vocabulario que te falta para completarlas.</p>
+      <div class="vocab-grid">${compras}</div>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre comida, lugares y compras.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module11HTML(){
+  const goingToRows = [
+    ["I","am going to travel","Voy a viajar"],
+    ["You","are going to travel","Vas a viajar"],
+    ["He","is going to travel","Va a viajar"],
+    ["She","is going to travel","Va a viajar"],
+    ["It","is going to happen","Va a pasar"],
+    ["We","are going to travel","Vamos a viajar"],
+    ["You (pl.)","are going to travel","Van a viajar"],
+    ["They","are going to travel","Van a viajar"],
+  ].map(r=>`
+    <tr>
+      <td>${r[0]}</td>
+      <td>${r[1]}<span class="es-meaning">${r[2]}</span></td>
+    </tr>`).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 11</p>
+    <h1 class="mod-title">Futuro: going to / will</h1>
+    <p class="mod-intro">El inglés tiene dos formas principales de hablar del futuro, y la diferencia no es gramatical sino de intención: ¿ya lo tenías pensado, o lo estás decidiendo justo ahora?</p>
+
+    <section class="block">
+      <h3>A. Going to</h3>
+      <p class="sub">Se forma con <strong>to be + going to + verbo base</strong>. Se usa para planes que ya tenías decididos antes de este momento.</p>
+      <div class="table-wrap">
+        <table class="g-table">
+          <thead><tr><th></th><th class="th-ok">Afirmativo (going to)</th></tr></thead>
+          <tbody>${goingToRows}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:20px; display:grid; gap:0;">
+        ${exampleCard("Plan decidido","tag-afirm","I am going to visit my family this weekend.","Voy a visitar a mi familia este fin de semana.")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>B. Will</h3>
+      <p class="sub">Se forma con <strong>will + verbo base</strong> (contracción: <span class="contr">'ll</span>). A diferencia de "going to", <strong>no cambia según el sujeto</strong> — igual que el pasado simple.</p>
+      <div style="display:grid; gap:0;">
+        ${exampleCard("Decisión espontánea","tag-afirm","I'll get that for you.","Te lo alcanzo yo (lo decido ahora).")}
+        ${exampleCard("Predicción","tag-afirm","It will rain tomorrow.","Va a llover mañana.")}
+        ${exampleCard("Promesa","tag-afirm","I will help you.","Te voy a ayudar (te lo prometo).")}
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>C. Cuándo usar cada uno</h3>
+      <div class="compare-grid">
+        <div class="word-card">
+          <span class="tag-pill tag-corta">Going to</span>
+          <div class="word" style="font-size:1.15rem;">Plan ya pensado</div>
+          <p class="note">Lo decidiste antes de hablar. A veces incluso hay evidencia visible.<br><em>"Look at those clouds — it's going to rain."</em></p>
+        </div>
+        <div class="word-card">
+          <span class="tag-pill tag-larga">Will</span>
+          <div class="word" style="font-size:1.15rem;">Decisión en el momento</div>
+          <p class="note">Lo decidís mientras hablás, o es una promesa/predicción general sin evidencia concreta.<br><em>"I'm thirsty. I'll get some water."</em></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>D. Línea de tiempo</h3>
+      <p class="sub">El futuro marca un punto que todavía no llegó, a la derecha de NOW.</p>
+      <div class="tl-track">
+        <div class="tl-now"></div>
+        <div class="tl-point" style="left:78%;"><span class="tl-label">traveling</span></div>
+      </div>
+      <p class="schema-result">→ <strong>I am going to travel next month.</strong> (Voy a viajar el mes que viene.)</p>
+    </section>
+
+    <section class="block">
+      <h3>E. Negativa y preguntas</h3>
+      <div style="display:grid; gap:0; margin-bottom:24px;">
+        ${exampleCard("Negativo · going to","tag-neg","They aren't going to travel.","No van a viajar.")}
+        ${exampleCard("Negativo · will","tag-neg","I won't be late.","No voy a llegar tarde.")}
+      </div>
+
+      <p style="font-weight:600; margin-bottom:4px;">Preguntas con going to</p>
+      <div class="order-schema">
+        ${schemaChip("c-verbo","To be","Are")}${plusChip()}
+        ${schemaChip("c-sujeto","Sujeto","you")}${plusChip()}
+        ${schemaChip("c-objeto","going to + verbo","going to travel")}${plusChip()}
+        ${schemaChip("c-neutral","","?")}
+      </div>
+      <p class="schema-result">→ <strong>Are you going to travel?</strong> (¿Vas a viajar?)</p>
+
+      <p style="font-weight:600; margin:22px 0 4px;">Preguntas con will</p>
+      <div class="order-schema">
+        ${schemaChip("c-verbo","Will","Will")}${plusChip()}
+        ${schemaChip("c-sujeto","Sujeto","you")}${plusChip()}
+        ${schemaChip("c-objeto","Verbo base","help me")}${plusChip()}
+        ${schemaChip("c-neutral","","?")}
+      </div>
+      <p class="schema-result">→ <strong>Will you help me?</strong> (¿Me vas a ayudar?)</p>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas sobre going to, will, y cuándo usar cada uno.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function module12HTML(){
+  const dialogo = [
+    ["Entrevistadora · M2","tag-preg","Good morning! Please, come in. What's your name?","Buen día. Pasá, por favor. ¿Cómo te llamás?"],
+    ["Candidata · M3","tag-afirm","Good morning. My name is Laura.","Buen día. Me llamo Laura."],
+    ["Entrevistadora · M4","tag-preg","Nice to meet you, Laura. What do you do?","Mucho gusto, Laura. ¿A qué te dedicás?"],
+    ["Candidata · M4","tag-afirm","I work as a graphic designer.","Trabajo como diseñadora gráfica."],
+    ["Entrevistadora · M9","tag-preg","Where did you work before?","¿Dónde trabajaste antes?"],
+    ["Candidata · M9","tag-afirm","I worked at a small studio for two years.","Trabajé en un estudio chico durante dos años."],
+    ["Entrevistadora · M8","tag-preg","Are you working on any projects right now?","¿Estás trabajando en algún proyecto ahora mismo?"],
+    ["Candidata · M8","tag-afirm","Yes, I'm designing a logo for a new client.","Sí, estoy diseñando un logo para un cliente nuevo."],
+    ["Entrevistadora · M11","tag-preg","What are your plans for next year?","¿Cuáles son tus planes para el año que viene?"],
+    ["Candidata · M11","tag-afirm","I'm going to look for new challenges, and I will keep improving my English.","Voy a buscar nuevos desafíos, y voy a seguir mejorando mi inglés."],
+    ["Entrevistadora · M7/M6","tag-preg","Great. The interview is at 10 o'clock on Monday. Is that okay?","Genial. La entrevista es a las 10 el lunes. ¿Está bien eso?"],
+    ["Candidata · M6/M2","tag-afirm","That works for me. Thank you very much!","Eso me viene bien. ¡Muchas gracias!"],
+  ].map(([tag,cls,en,es])=>exampleCard(tag,cls,en,es)).join("");
+
+  const resumen = MODULES.filter(m=>typeof m.id === "number" && m.id>=1 && m.id<=11).map(m=>`
+    <div class="roadmap-item done">
+      <span class="num">${String(m.id).padStart(2,'0')}</span>
+      <span>${m.title}</span>
+    </div>`).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 12</p>
+    <h1 class="mod-title">Repaso integrador</h1>
+    <p class="mod-intro">Un diálogo que combina casi todo lo que aprendiste: saludos, to be, presente simple, pasado, presente continuo, futuro, demostrativos y preposiciones — todo junto, como se usaría en una conversación real.</p>
+
+    <section class="block">
+      <h3>A. Diálogo: entrevista de trabajo</h3>
+      <p class="sub">Cada línea tiene una etiqueta que te recuerda de qué módulo viene esa estructura.</p>
+      <div style="display:grid; gap:0;">${dialogo}</div>
+    </section>
+
+    <section class="block">
+      <h3>Repaso final</h3>
+      <p class="sub">10 preguntas mezclando todos los temas del curso.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+
+    <section class="block">
+      <h3>🎉 ¡Completaste el curso!</h3>
+      <p class="sub">Repasaste estos 11 módulos. Podés volver a cualquiera cuando lo necesites, o consultar Materiales para buscar una palabra puntual.</p>
+      <div class="roadmap-grid">${resumen}</div>
+      <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn" onclick="goTo(0)">Volver al inicio</button>
+        <button class="btn" style="background:var(--verbo);" onclick="goTo('materials')">Ir a Materiales</button>
+      </div>
+    </section>
+  `;
+}
+
+function materialsHTML(){
+  return `
+    <p class="mod-eyebrow">Referencia</p>
+    <h1 class="mod-title">Materiales</h1>
+    <p class="mod-intro">Las palabras que más vas a necesitar, agrupadas por tipo. No hace falta memorizarlas todas de una — usá el buscador para encontrar la que te haga falta en el momento.</p>
+
+    <div class="mat-tabs">
+      <button class="mat-tab active" onclick="setMaterialsTab('verbs',this)">Verbos</button>
+      <button class="mat-tab" onclick="setMaterialsTab('nouns',this)">Sustantivos</button>
+      <button class="mat-tab" onclick="setMaterialsTab('adjectives',this)">Adjetivos</button>
+    </div>
+
+    <input type="text" class="mat-search" id="matSearch" placeholder="Buscar en inglés o español..." oninput="materialsSearch=this.value; renderMaterialsTable();">
+
+    <div id="materialsTable"></div>
+  `;
+}
+
+function setMaterialsTab(tab, btn){
+  materialsTab = tab;
+  materialsSearch = "";
+  document.getElementById("matSearch").value = "";
+  document.querySelectorAll(".mat-tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderMaterialsTable();
+}
+
+function matSound(word){
+  return `<button class="sound-btn sound-btn-sm" onclick="speakButton(this,'${word.replace(/'/g,"\\'")}','en-US',0.85)">🔊</button>`;
+}
+
+function renderMaterialsTable(){
+  const box = document.getElementById("materialsTable");
+  const q = materialsSearch.trim().toLowerCase();
+
+  if (materialsTab === "verbs"){
+    const rows = VERBS.filter(v => !q || v[0].includes(q) || v[5].toLowerCase().includes(q));
+    const body = rows.length ? rows.map(v=>`
+      <tr>
+        <td>${matSound(v[0])}</td>
+        <td>${v[0]}${v[6] ? '<span class="irr-tag">irr.</span>' : ''}</td>
+        <td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td><td>${v[4]}</td>
+        <td class="es-cell">${v[5]}</td>
+      </tr>`).join("") : `<tr><td colspan="7" class="mat-empty">Sin resultados para "${materialsSearch}".</td></tr>`;
+    box.innerHTML = `
+      <div class="table-wrap"><table class="g-table mat-table"><thead><tr>
+        <th></th><th>Infinitivo</th><th>3ra pers.</th><th>Pasado</th><th>Participio</th><th>Gerundio</th><th>Significado</th>
+      </tr></thead><tbody>${body}</tbody></table></div>
+      <p class="mat-count">${rows.length} de ${VERBS.length} verbos · <span class="irr-tag">irr.</span> = irregular</p>`;
+
+  } else if (materialsTab === "nouns"){
+    const rows = NOUNS.filter(n => !q || n[0].includes(q) || n[2].toLowerCase().includes(q));
+    const body = rows.length ? rows.map(n=>`
+      <tr>
+        <td>${matSound(n[0])}</td>
+        <td>${n[0]}</td><td>${n[1]}</td>
+        <td class="es-cell">${n[2]}</td>
+      </tr>`).join("") : `<tr><td colspan="4" class="mat-empty">Sin resultados para "${materialsSearch}".</td></tr>`;
+    box.innerHTML = `
+      <div class="table-wrap"><table class="g-table mat-table"><thead><tr>
+        <th></th><th>Singular</th><th>Plural</th><th>Significado</th>
+      </tr></thead><tbody>${body}</tbody></table></div>
+      <p class="mat-count">${rows.length} de ${NOUNS.length} sustantivos · "—" = no tiene plural (incontable)</p>`;
+
+  } else {
+    const rows = ADJECTIVES.filter(a => !q || a[0].includes(q) || a[3].toLowerCase().includes(q));
+    const body = rows.length ? rows.map(a=>`
+      <tr>
+        <td>${matSound(a[0])}</td>
+        <td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td>
+        <td class="es-cell">${a[3]}</td>
+      </tr>`).join("") : `<tr><td colspan="5" class="mat-empty">Sin resultados para "${materialsSearch}".</td></tr>`;
+    box.innerHTML = `
+      <div class="table-wrap"><table class="g-table mat-table"><thead><tr>
+        <th></th><th>Adjetivo</th><th>Comparativo</th><th>Superlativo</th><th>Significado</th>
+      </tr></thead><tbody>${body}</tbody></table></div>
+      <p class="mat-count">${rows.length} de ${ADJECTIVES.length} adjetivos</p>`;
+  }
+}
+
+function module1HTML(){
+  const abcGrid = ALPHABET.map(a=>`
+    <button class="abc-btn" onclick="speakButton(this,letterSound('${a.L}'),'en-US',0.8)">
+      <span class="L">${a.L}</span>
+      <span class="approx">${a.approx}</span>
+    </button>`).join("");
+
+  return `
+    <p class="mod-eyebrow">Módulo 01</p>
+    <h1 class="mod-title">Fonética y pronunciación básica</h1>
+    <p class="mod-intro">Antes de aprender reglas, vamos a aprender a <em>escuchar</em>. El inglés no se lee como se escribe — y eso genera miedo a hablar. Esta sección te da el oído de base para todo lo que sigue.</p>
+
+    <section class="block">
+      <h3>A. Abecedario y deletreo</h3>
+      <p class="sub">Tocá cada letra para escuchar cómo se pronuncia. Vas a necesitar esto todo el tiempo: para decir tu nombre, tu mail, o pedir que te repitan algo por teléfono.</p>
+      <div class="abc-grid">${abcGrid}</div>
+    </section>
+
+    <section class="block">
+      <h3>B. Sonidos clave</h3>
+      <p class="sub">Dos sonidos que no existen (o suenan distinto) en español, y que cambian el significado de una palabra por completo.</p>
+
+      <p style="font-weight:600; margin-bottom:10px;">El sonido “TH”</p>
+      <div class="compare-grid" style="margin-bottom:28px;">
+        <div class="word-card">
+          <span class="tag-pill tag-sorda">Sorda</span>
+          <div class="word">think</div>
+          <div class="phon">/θɪŋk/ — pensar</div>
+          <button class="sound-btn" onclick="speakButton(this,'think','en-US',0.8)">
+            <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Escuchar
+          </button>
+          <p class="note">La lengua apenas asoma entre los dientes. No es "tink" ni "sink".</p>
+        </div>
+        <div class="word-card">
+          <span class="tag-pill tag-sonora">Sonora</span>
+          <div class="word">this</div>
+          <div class="phon">/ðɪs/ — esto/esta</div>
+          <button class="sound-btn" onclick="speakButton(this,'this','en-US',0.8)">
+            <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Escuchar
+          </button>
+          <p class="note">Misma posición de lengua, pero con vibración de voz (poné la mano en la garganta y sentilo).</p>
+        </div>
+      </div>
+
+      <p style="font-weight:600; margin-bottom:10px;">Vocales cortas vs. largas</p>
+      <div class="compare-grid">
+        <div class="word-card">
+          <span class="tag-pill tag-corta">Corta</span>
+          <div class="word">ship</div>
+          <div class="phon">/ʃɪp/ — barco</div>
+          <button class="sound-btn" onclick="speakButton(this,'ship','en-US',0.8)">
+            <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Escuchar
+          </button>
+          <p class="note">Suena como "chip", con una i cortita y seca.</p>
+        </div>
+        <div class="word-card">
+          <span class="tag-pill tag-larga">Larga</span>
+          <div class="word">sheep</div>
+          <div class="phon">/ʃiːp/ — oveja</div>
+          <button class="sound-btn" onclick="speakButton(this,'sheep','en-US',0.8)">
+            <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Escuchar
+          </button>
+          <p class="note">Suena como "chiip", alargando bien la i. Confundirlas cambia la palabra entera.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>C. Letra vs. sonido</h3>
+      <p class="sub">El inglés está lleno de letras que se escriben pero no se pronuncian. Esto no es un error tuyo — es así para todo el mundo que aprende inglés.</p>
+
+      <div class="ls-card">
+        <div class="written">kn<span class="silent">o</span>w... <span style="opacity:.4">→</span> kno<span class="silent">w</span></div>
+        <div class="info"><div class="phon">"know" → /noʊ/ (nóu)</div><div class="note">La K inicial no se pronuncia. Tampoco la W final.</div></div>
+        <button class="sound-btn" onclick="speakButton(this,'know','en-US',0.8)">
+          <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="ls-card">
+        <div class="written">ni<span class="silent">gh</span>t</div>
+        <div class="info"><div class="phon">"night" → /naɪt/ (náit)</div><div class="note">La G y la H desaparecen por completo al hablar.</div></div>
+        <button class="sound-btn" onclick="speakButton(this,'night','en-US',0.8)">
+          <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="ls-card">
+        <div class="written">i<span class="silent">s</span>land</div>
+        <div class="info"><div class="phon">"island" → /ˈaɪlənd/ (áilænd)</div><div class="note">La S está escrita pero muda. Significa "isla".</div></div>
+        <button class="sound-btn" onclick="speakButton(this,'island','en-US',0.8)">
+          <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <p style="font-weight:600; margin:26px 0 4px;">El caso extremo: “OUGH”</p>
+      <p class="sub" style="margin-bottom:14px;">Las mismas cuatro letras, tres sonidos totalmente distintos. Esto es lo primero que hay que aceptar del inglés: la letra no promete el sonido.</p>
+      <div class="ough-strip">
+        <div class="ough-item">
+          <div class="word">though</div>
+          <div class="phon">/ðoʊ/ (dóu) — "aunque"</div>
+          <button class="sound-btn" onclick="speakButton(this,'though','en-US',0.8)">🔊</button>
+        </div>
+        <div class="ough-item">
+          <div class="word">through</div>
+          <div class="phon">/θruː/ (zru) — "a través de"</div>
+          <button class="sound-btn" onclick="speakButton(this,'through','en-US',0.8)">🔊</button>
+        </div>
+        <div class="ough-item">
+          <div class="word">tough</div>
+          <div class="phon">/tʌf/ (taf) — "duro/difícil"</div>
+          <button class="sound-btn" onclick="speakButton(this,'tough','en-US',0.8)">🔊</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h3>Repaso rápido</h3>
+      <p class="sub">5 preguntas para chequear el oído. No hay mal puntaje — es para ver qué reforzar.</p>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+  `;
+}
+
+function afterQuizModuleRender(){
+  renderQuiz();
+}
+
+/* ===================== QUIZ ===================== */
+function renderQuiz(){
+  const box = document.getElementById("quizBox");
+  if (quizIndex >= activeQuiz.length){
+    box.innerHTML = `
+      <div class="quiz-result">
+        <div class="score">${quizScore}/${activeQuiz.length}</div>
+        <p>${quizScore===activeQuiz.length ? "¡Perfecto! Estás listo/a para el próximo módulo." : "Buen primer intento. Repasá lo que te costó y volvé a probar."}</p>
+        <button class="btn" onclick="quizIndex=0;quizScore=0;renderQuiz();" style="margin-top:10px;">Repetir quiz</button>
+      </div>`;
+    return;
+  }
+  const item = activeQuiz[quizIndex];
+  quizAnswered = false;
+  box.innerHTML = `
+    <p class="quiz-progress">Pregunta ${quizIndex+1} de ${activeQuiz.length}</p>
+    <p class="quiz-q">${item.q}</p>
+    ${item.audio ? `<button class="sound-btn" style="margin-bottom:18px;" onclick="speakButton(this,'${item.audioType==='letter' ? letterSound(item.audio) : item.audio}','en-US',0.75)">
+      <svg class="wave" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M9 6v12M14 3v18M19 8v8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Escuchar
+    </button>` : ""}
+    <div class="quiz-opts" id="quizOpts">
+      ${item.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}" onclick="answerQuiz(${i})">${o}</button>`).join("")}
+    </div>
+  `;
+}
+
+function answerQuiz(i){
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const item = activeQuiz[quizIndex];
+  const opts = document.querySelectorAll("#quizOpts .quiz-opt");
+  opts.forEach(o=> o.disabled = true);
+  opts[i].classList.add(i===item.correct ? "correct" : "incorrect");
+  if (i!==item.correct) opts[item.correct].classList.add("correct");
+  if (i===item.correct) quizScore++;
+  const box = document.getElementById("quizBox");
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "btn quiz-next";
+  nextBtn.textContent = quizIndex < activeQuiz.length-1 ? "Siguiente →" : "Ver resultado";
+  nextBtn.onclick = ()=>{ quizIndex++; renderQuiz(); };
+  box.appendChild(nextBtn);
+}
+
+/* ===================== INIT ===================== */
+document.getElementById("menuBtn")?.addEventListener("click", ()=>{
+  document.getElementById("sidebar").classList.toggle("open");
+});
+renderSidebar();
+renderContent();
+</script>
+</body>
+</html>
